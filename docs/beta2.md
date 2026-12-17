@@ -1,0 +1,3 @@
+# Beta.2 development candidate
+
+Handcrafted SVG redesign, renamed interface, eight model animations, collapsible workshop, collection from current assets, separate child growth summary, retry with hints recorded, session completion. Existing public Beta.1 database name, profile keys and schema unchanged. Concept image is not the actual UI; SVG artwork is an intermediate visual upgrade. No personal data included. Same URL retained; main untouched. Tests authored, results pending. Parent controls are navigation only, not authentication.
