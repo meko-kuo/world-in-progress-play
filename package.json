@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "scripts": {
+    "test": "node tests/syntax.cjs && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.51.1"
+  }
+}
