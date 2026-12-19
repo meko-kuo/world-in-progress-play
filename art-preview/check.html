@@ -8,7 +8,7 @@ const wait=()=>new Promise(r=>setTimeout(r,35))
 const check=(ok,msg)=>{if(!ok)throw Error(msg)}
 const id='qa-'+crypto.randomUUID()
 async function run(){
- const src=await (await fetch('./index.html',{cache:'no-store'})).text()
+ const src=await (await fetch('./index.html?build=3',{cache:'no-store'})).text()
  check(src.includes("indexedDB.open('world-in-progress-v02-art-sandbox-20261219'"),'preview key')
  const test=src.replaceAll('world-in-progress-v02-art-sandbox-20261219',id).replaceAll('world-v02-art-sandbox-last-export',id)
  const size=async(w,h)=>{frame.width=w;frame.height=h;await wait()}
@@ -19,7 +19,7 @@ async function run(){
  throw Error('boot '+frame.contentDocument.body.innerText.slice(0,180))
  }
  await size(390,844);await boot()
- const w=frame.contentWindow,d=frame.contentDocument,$=s=>d.querySelector(s)
+ const w=frame.contentWindow;let d=frame.contentDocument;const $=s=>d.querySelector(s)
  const click=async s=>{check($(s),'missing '+s);$(s).click();await wait()}
  const fits=t=>{check(d.documentElement.scrollWidth<=w.innerWidth,'overflow '+t)
  for(const b of d.querySelectorAll('button,select'))if(b.offsetWidth&&Math.min(b.offsetWidth,b.offsetHeight)<44)throw Error('small '+b.textContent+' '+b.offsetWidth+'x'+b.offsetHeight+' '+t)}
@@ -64,10 +64,42 @@ async function run(){
  await click('.bench .row button');hit($('.plot'));await click('.controls .primary')
  const before=w.canonical(w.split({profiles:{test:w.P()}}).games)
  const events=w.canonical(w.P().history)
- await boot()
+ await boot();d=frame.contentDocument
  check(w.canonical(w.split({profiles:{test:w.P()}}).games)===before&&w.canonical(w.P().history)===events,'reload')
  log('PASS craft, place, move, return, replace, IndexedDB reload')
- await size(390,844);log('DONE')
+ await size(390,844)
+ const land=w.P().land, keys=Array.from({length:49},(_,i)=>(i%7)+','+Math.floor(i/7))
+ const models=['house','pond','tree','lantern','museum','flower','bridge','path']
+ for(const count of [0,24,49]){
+   w.P().land=Object.fromEntries(keys.slice(0,count).map((k,i)=>[k,models[i%8]]))
+   w.go('world');fits('density '+count)
+   check(frame.contentDocument.querySelectorAll('.figure').length===count,'model count')
+   check([...frame.contentDocument.querySelectorAll('.plot')].every(el=>w.getComputedStyle(el).strokeWidth==='0px'),'grid')
+   if(count){
+     for(const i of [0,1,2,3,4,5,6,7]){
+       const p=frame.contentDocument.querySelector('[aria-label$=" '+keys[i]+'"] .plot')
+       check(p,'model target')
+       hit(p);fits('select '+i)
+       check(frame.contentDocument.querySelector('.controls img').src.includes(models[i]+'.webp'),'selected')
+     }
+   }
+ }
+ log('PASS 0/24/49 density, eight model controls')
+ w.P().land=Object.fromEntries(keys.filter((k,i)=>[0,2,9,11,12,15,17,20,24,29,31,32,36,39,40,44].includes(i)).map((k,i)=>[k,models[i%8]]))
+ w.go('world')
+ const fdoc=frame.contentDocument
+ const anim=fdoc.getAnimations().filter(a=>a.playState==='running')
+ const t=anim.map(a=>a.currentTime)
+ log('Observing motion for 30 s')
+ await new Promise(r=>setTimeout(r,30100))
+ if(!w.matchMedia('(prefers-reduced-motion: reduce)').matches)check(anim.filter((a,i)=>a.currentTime>t[i]).length>=2,'motion')
+ const quiet=fdoc.createElement('style')
+ quiet.textContent='*{animation:none!important;transition:none!important}'
+ fdoc.head.append(quiet)
+ w.P().land=land;w.go('world');hit(fdoc.querySelector('.plot'))
+ check(fdoc.querySelector('.controls img')&&w.canonical(w.P().history)===events,'quiet selection')
+ log('PASS animation interval, quiet selection, no new events')
+ log('DONE')
 }
 run().catch(e=>log('FAIL '+e.message+' '+e.stack))
 window.addEventListener('pagehide',()=>{frame.remove();indexedDB.deleteDatabase(id)})
