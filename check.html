@@ -41,7 +41,7 @@ async function run(){
  await click('.goShop');fits('shop 320')
  const use=async(key,pose)=>{
   await click('[data-good="'+key+'"]')
-  for(let i=0;i<80&&!$('.pupMsg')?.innerText;i++)await wait()
+  for(let i=0;i<80&&(!w.P().pup.goods.includes(key)||!$('.pupMsg')?.innerText.includes('已兌換'));i++)await wait()
   check(w.P().pup.goods.includes(key)&&$('.pupMsg').innerText.includes('已兌換'),key+' received')
   check($('.portrait canvas').getContext('2d').getImageData(0,0,320,320).data.some(x=>x),pose+' rendered')
  }
