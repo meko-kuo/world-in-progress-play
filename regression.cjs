@@ -2,7 +2,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 function game(file,old=false){
  let code=fs.readFileSync(file,'utf8').split('<script>').at(-1).split('</script>')[0].replace(/boot\(\);\s*$/,'')
- if(!old)code=fs.readFileSync('assets/studio.js','utf8')+'\n'+code
+ if(!old||file==='prev4')code=fs.readFileSync('assets/studio.js','utf8')+'\n'+code
  return Function('assert','old',`
  const document={body:{},querySelector:()=>null,querySelectorAll:()=>[],getElementById:()=>({insertAdjacentHTML(){},style:{}})},window={scrollTo(){}},localStorage={setItem(){},getItem(){}},confirm=()=>true
  ${code}
@@ -178,6 +178,26 @@ function game(file,old=false){
  start('daily',[eight[0]]);await send(false);assert(feedback.retry);await next();await idle()
  assert.equal(quiz.earned,1);assert.equal(P().resources.wood,14)
  console.log('PASS 7 pending, restore, players, final save rollback, +8 once, repeat +0, interrupted carry, final wrong')
+ const savedHistory=canonical(P().history)
+ const beforeShop=structuredClone(state)
+ fail=true;assert(!await redeem('feed'));fail=false
+ assert.equal(canonical(state),canonical(beforeShop))
+ const twice=await Promise.all([redeem('feed'),redeem('feed')])
+ assert.deepEqual(twice,[true,false]);assert(!await redeem('invalid'))
+ assert.deepEqual(P().resources,{wood:14,clay:12,idea:11})
+ assert(await redeem('disc'));assert(await redeem('mat'))
+ assert.deepEqual(P().resources,{wood:7,clay:10,idea:8})
+ const gearBackup=await backup()
+ assert.equal(canonical(P().history),savedHistory)
+ await profile('玩家二');assert(!hasGood('mat'))
+ const funds=P().resources.wood;P().resources.wood=0
+ assert(!await redeem('mat'));assert.equal(P().resources.clay,4)
+ P().resources.wood=funds;await profile('玩家一')
+ delete P().pup.goods;await save();await restore(gearBackup,'learning')
+ assert(!hasGood('disc'));await restore(gearBackup,'game')
+ assert(hasGood('feed')&&hasGood('mat')&&hasGood('disc'))
+ assert.throws(()=>checkPet({...P().pup,goods:['fake']}))
+ console.log('PASS pet shop costs, rollback, double click, ownership, funds, backup, records')
  }
  `)(assert,old)
 }
