@@ -34,6 +34,22 @@ function game(file,old=false){
  for(const bad of [null,{...fixture,schemaVersion:4},{...fixture,checksum:'bad'}]){
  const before=canonical(state);await assert.rejects(restore(bad,'full'));assert.equal(canonical(state),before)}
  console.log('PASS Beta.1 import, duplicate, two profiles, payload, invalid versions/checksums')
+ const base=structuredClone(state)
+ const incoming=structuredClone(state)
+ incoming.profiles.玩家一.resources.wood=70
+ incoming.profiles.玩家一.history.push({...structuredClone(P().history[0]),eventId:uuid()})
+ const learning=planRestore(base,incoming,'learning')
+ assert.equal(learning.state.profiles.玩家一.resources.wood,base.profiles.玩家一.resources.wood)
+ assert.equal(learning.state.profiles.玩家一.history.length,2)
+ const gameOnly=planRestore(base,incoming,'game')
+ assert.equal(gameOnly.state.profiles.玩家一.resources.wood,70)
+ assert.equal(gameOnly.state.profiles.玩家一.history.length,1)
+ incoming.profiles.玩家一.history[0].correct=false
+ assert.throws(()=>planRestore(base,incoming,'full'))
+ incoming.profiles.玩家一.learnerId=uuid()
+ assert.throws(()=>planRestore(base,incoming,'full'))
+ assert.equal(canonical(base),canonical(state))
+ console.log('PASS learning-only/game-only plans, event conflict, identity mismatch')
  state=baseline;await persist(state)
  start('exam');assert(!quiz)
  for(let ok of [false,true,true,false]){
