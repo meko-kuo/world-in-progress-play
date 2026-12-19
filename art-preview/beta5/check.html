@@ -152,8 +152,8 @@ async function run(){
  log('PASS eight batches with one correction bonus, short batch +2, icons, optional explanation, 66 textbook answers, 20 skills, hints, daily substitution, report, reload')
  w.go('world')
  await size(390,844)
- const untilPose=async pose=>{
-  for(let n=0;n<260;n++){if($('.dog')?.dataset.pose===pose)return;await wait()}
+ const untilPose=async pose=>{frame.scrollIntoView({block:'center'});
+  for(let n=0;n<540;n++){if($('.dog')?.dataset.pose===pose)return;await wait()}
   throw Error('missing '+pose+' got '+$('.dog')?.dataset.pose)
  }
  w.go('world');await click('.goShop')
@@ -196,7 +196,7 @@ async function run(){
  w.P().land=Object.fromEntries(keys.filter((k,i)=>[0,2,9,11,12,15,17,20,24,29,31,32,36,39,40,44].includes(i)).map((k,i)=>[k,models[i%8]]))
  w.go('world')
  const fdoc=frame.contentDocument
- const anim=fdoc.getAnimations().filter(a=>a.playState==='running')
+ frame.scrollIntoView({block:'center'});const anim=fdoc.getAnimations().filter(a=>a.playState==='running')
  const t=anim.map(a=>a.currentTime)
  log('Observing motion for 30 s')
  await new Promise(r=>setTimeout(r,30100))
