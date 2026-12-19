@@ -1,6 +1,6 @@
-<!doctype html><meta charset="utf-8"><title>Art preview · browser regression</title>
+<!doctype html><meta charset="utf-8"><title>Learning preview · browser regression</title>
 <style>body{margin:0}iframe{border:0;display:block}pre{white-space:pre-wrap}</style>
-<pre id="output">Beta.2 · browser regression</pre><iframe title="測試畫面"></iframe>
+<pre id="output">Beta.3 · browser regression</pre><iframe title="測試畫面"></iframe>
 <script>
 const log=t=>document.querySelector('pre').textContent+='\n'+t
 const frame=document.querySelector('iframe')
@@ -9,8 +9,8 @@ const check=(ok,msg)=>{if(!ok)throw Error(msg)}
 const id='qa-'+crypto.randomUUID()
 async function run(){
  const src=await (await fetch('./index.html?build=3',{cache:'no-store'})).text()
- check(src.includes("indexedDB.open('world-in-progress-v02-art-sandbox-20261219'"),'preview key')
- const test=src.replaceAll('world-in-progress-v02-art-sandbox-20261219',id).replaceAll('world-v02-art-sandbox-last-export',id)
+ check(src.includes("indexedDB.open('world-in-progress-v02-learning-preview3'"),'preview key')
+ const test=src.replaceAll('world-in-progress-v02-learning-preview3',id).replaceAll('world-v02-learning-preview3-export',id)
  const size=async(w,h)=>{frame.width=w;frame.height=h;await wait()}
  const boot=async()=>{
  frame.srcdoc=test
@@ -63,11 +63,43 @@ async function run(){
  hit([...d.querySelectorAll('.plot')].at(-1));await click('[onclick="putback()"]')
  await click('.bench .row button');hit($('.plot'));await click('.controls .primary')
  const before=w.canonical(w.split({profiles:{test:w.P()}}).games)
- const events=w.canonical(w.P().history)
+ let events=w.canonical(w.P().history)
  await boot();d=frame.contentDocument
  check(w.canonical(w.split({profiles:{test:w.P()}}).games)===before&&w.canonical(w.P().history)===events,'reload')
  log('PASS craft, place, move, return, replace, IndexedDB reload')
  await size(390,844)
+ await size(320,810);w.go('learn')
+ await click('[onclick="useBook()"]')
+ check(w.usingBook()&&w.activeQ('exam').length===66,'pack');fits('menu')
+ await click('[onclick*="daily"]')
+ const pool=w.allQ().filter(q=>q.status==='verified')
+ const first=pool.find(q=>d.body.innerText.includes(q.prompt))
+ check(first,'daily');fits('daily')
+ const target=pool.find(q=>q.type==='choice'&&q.unit===4)
+ w.start('daily',[target])
+ const wrong=[...d.querySelectorAll('.option')].find(b=>b.innerText!==target.answer)
+ wrong.click();await click('[onclick="check()"]')
+ check(d.body.innerText.includes(target.hint),'hint')
+ w.go('learn');await click('[onclick*="daily"]')
+ check(pool.some(q=>q.key!==target.key&&q.skillIds[0]===target.skillIds[0]&&d.body.innerText.includes(q.prompt)),'substitution')
+ for(const q of pool){
+   w.start('daily',[q]);fits(q.key)
+   if(q.type==='choice'||q.type==='order'){
+     for(const answer of [q.answer].flat()){
+       const btn=[...d.querySelectorAll('#app button')].find(b=>b.textContent===answer)
+       check(btn,q.key);btn.click()
+     }
+   }else q.answer.forEach((v,i)=>{let s=d.querySelectorAll('select')[i];s.value=v;s.dispatchEvent(new w.Event('change'))})
+   await click('[onclick="check()"]')
+   for(let i=0;i<50&&!$('.good');i++)await wait()
+   check($('.good')&&d.body.innerText.includes(q.source),'feedback '+q.key);fits('response '+q.key)
+ }
+ w.go('records');check(d.body.innerText.includes('20 / 20'),'coverage');fits('records')
+ await boot();d=frame.contentDocument
+ check(w.P().history.length===73&&w.usingBook(),'new reload')
+ events=w.canonical(w.P().history)
+ log('PASS 66 textbook answers, 20 skills, hints, daily substitution, report, reload')
+ w.go('world')
  const land=w.P().land, keys=Array.from({length:49},(_,i)=>(i%7)+','+Math.floor(i/7))
  const models=['house','pond','tree','lantern','museum','flower','bridge','path']
  for(const count of [0,24,49]){

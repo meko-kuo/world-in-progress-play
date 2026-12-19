@@ -70,6 +70,32 @@ function game(file,old=false){
  assert.equal(Object.keys(P().land).length,49)
  for(let k of Object.keys(catalog)){P().resources={wood:9,clay:9,idea:9};await craft(k);assert.equal(revealModel,k)}
  console.log('PASS craft x8, cost, occupied, confirm, move, return, 49/49, panel isolation')
+ state=initial()
+ for(let p of Object.values(state.profiles)){p.learnerId=uuid();p.createdAt=new Date().toISOString()}
+ await persist(state);await useBook();assert.equal(activeQ('exam').length,66)
+ const empty=structuredClone(state)
+ const points=new Set(book.questions.map(q=>q.skillIds[0]))
+ assert.equal(points.size,20)
+ assert.equal(new Set(book.questions.map(q=>q.prompt)).size,66)
+ for(let unit of [4,5,6]){
+ await useBook(unit);start('daily');assert(quiz.items.every(q=>q.unit===unit))
+ assert.equal(new Set(quiz.items.map(q=>q.skillIds[0])).size,quiz.items.length)
+ }
+ await useBook();await answer(7,false);assert.equal(progressBySkill()[0].level,'待加強')
+ start('daily');assert.equal(quiz.items[0].skillIds[0],'s4a-01');assert.notEqual(quiz.items[0].key,P().history[0].key)
+ await answer(7);assert.equal(progressBySkill()[0].level,'初步掌握')
+ await answer(8);await answer(7);assert.notEqual(progressBySkill()[0].level,'穩定掌握')
+ P().history[1].time=new Date(Date.now()-86400000).toISOString()
+ P().history[0].time=new Date(Date.now()-86410000).toISOString()
+ assert.equal(progressBySkill()[0].level,'穩定掌握')
+ await answer(7,false);assert.equal(progressBySkill()[0].level,'待加強')
+ await profile('玩家二');assert(progressBySkill().every(g=>!g.last))
+ state=empty;await persist(state)
+ for(let i=0;i<66;i++){await answer(i+6);assert(feedback.ok&&feedback.reward);assert(learn().includes(book.questions[i].source))}
+ assert.equal(P().history.length,66);assert.equal(P().resources.wood,71)
+ assert(records().includes('20 / 20'));assert(parent().includes('四上社會'))
+ const bundle=await backup();await restore(bundle,'full');assert.equal(P().history.length,66)
+ console.log('PASS 66 question keys/feedback, 20 skills, unit limits, adaptive substitution, mastery evidence, player isolation, backup roundtrip')
  }
  `)(assert,old)
 }
