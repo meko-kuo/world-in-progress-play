@@ -8,7 +8,7 @@ const wait=()=>new Promise(r=>setTimeout(r,35))
 const check=(ok,msg)=>{if(!ok)throw Error(msg)}
 const id='qa-'+crypto.randomUUID()
 async function run(){
- const src=await (await fetch('./index.html?build=3',{cache:'no-store'})).text()
+ const src=await (await fetch('./index.html?build=31',{cache:'no-store'})).text()
  check(src.includes("indexedDB.open('world-in-progress-v02-learning-preview3'"),'preview key')
  const test=src.replaceAll('world-in-progress-v02-learning-preview3',id).replaceAll('world-v02-learning-preview3-export',id)
  const size=async(w,h)=>{frame.width=w;frame.height=h;await wait()}
@@ -49,7 +49,9 @@ async function run(){
  else if(q.type==='order'){for(const a of q.answer)await choose(a)}
  else q.answer.forEach((v,i)=>{let s=d.querySelectorAll('select')[i];s.value=v;s.dispatchEvent(new w.Event('change'))})
  await size(844,390);await size(390,844);await click('[onclick="check()"]')
- for(let i=0;i<60&&!$('.good');i++)await wait()
+ for(let i=0;i<60&&!$('.good,.prize');i++)await wait()
+ if(j===5){check($('.prize'),'round complete');await click('.prize .primary');break}
+ check(w.P().resources.wood===5,'premature reward')
  check($('.good'),'feedback '+q.type);fits('feedback');await click('[onclick="next()"]')
  }
  check(kinds.size===4&&w.P().history.length===6&&w.P().resources.wood===11,'reward')
@@ -82,8 +84,9 @@ async function run(){
  check(d.body.innerText.includes(target.hint),'hint')
  w.go('learn');await click('[onclick*="daily"]')
  check(pool.some(q=>q.key!==target.key&&q.skillIds[0]===target.skillIds[0]&&d.body.innerText.includes(q.prompt)),'substitution')
- for(const q of pool){
-   w.start('daily',[q]);fits(q.key)
+ for(const [idx,q] of pool.entries()){
+   if(idx%8===0)w.start('daily',pool.slice(idx,idx+8))
+   fits(q.key)
    if(q.type==='choice'||q.type==='order'){
      for(const answer of [q.answer].flat()){
        const btn=[...d.querySelectorAll('#app button')].find(b=>b.textContent===answer)
@@ -91,14 +94,25 @@ async function run(){
      }
    }else q.answer.forEach((v,i)=>{let s=d.querySelectorAll('select')[i];s.value=v;s.dispatchEvent(new w.Event('change'))})
    await click('[onclick="check()"]')
-   for(let i=0;i<50&&!$('.good');i++)await wait()
-   check($('.good')&&d.body.innerText.includes(q.source),'feedback '+q.key);fits('response '+q.key)
+   for(let i=0;i<60&&!$('.good,.prize');i++)await wait()
+   fits('response '+q.key)
+   if(idx%8===7||idx===65){
+     check($('.prize[open]')&&d.querySelectorAll('.loot svg').length===3,'icons')
+     check([...d.querySelectorAll('.loot strong')].every(el=>el.textContent==='+'+(idx%8+1)),'quantities')
+     check(w.P().resources.wood===12+idx,'balance')
+     await click('.prize button:last-child')
+   }else{
+     check(w.P().resources.wood===11+8*Math.floor(idx/8),'no early credits')
+     check($('.tick')&&!d.body.innerText.includes(q.source)&&!d.body.innerText.includes('獲得三種'),'compact')
+     if(idx===0){await click('details summary');check(d.body.innerText.includes(q.source),'optional source')}
+     await click('[onclick="next()"]')
+   }
  }
  w.go('records');check(d.body.innerText.includes('20 / 20'),'coverage');fits('records')
  await boot();d=frame.contentDocument
  check(w.P().history.length===73&&w.usingBook(),'new reload')
  events=w.canonical(w.P().history)
- log('PASS 66 textbook answers, 20 skills, hints, daily substitution, report, reload')
+ log('PASS eight batches of +8, short batch +2, icons, optional explanation, 66 textbook answers, 20 skills, hints, daily substitution, report, reload')
  w.go('world')
  const land=w.P().land, keys=Array.from({length:49},(_,i)=>(i%7)+','+Math.floor(i/7))
  const models=['house','pond','tree','lantern','museum','flower','bridge','path']
