@@ -1,0 +1,74 @@
+<!doctype html><meta charset="utf-8"><title>Art preview · browser regression</title>
+<style>body{margin:0}iframe{border:0;display:block}pre{white-space:pre-wrap}</style>
+<pre id="output">Beta.2 · browser regression</pre><iframe title="測試畫面"></iframe>
+<script>
+const log=t=>document.querySelector('pre').textContent+='\n'+t
+const frame=document.querySelector('iframe')
+const wait=()=>new Promise(r=>setTimeout(r,35))
+const check=(ok,msg)=>{if(!ok)throw Error(msg)}
+const id='qa-'+crypto.randomUUID()
+async function run(){
+ const src=await (await fetch('./index.html',{cache:'no-store'})).text()
+ check(src.includes("indexedDB.open('world-in-progress-v02-art-sandbox-20261219'"),'preview key')
+ const test=src.replaceAll('world-in-progress-v02-art-sandbox-20261219',id).replaceAll('world-v02-art-sandbox-last-export',id)
+ const size=async(w,h)=>{frame.width=w;frame.height=h;await wait()}
+ const boot=async()=>{
+ frame.srcdoc=test
+ await new Promise(r=>frame.onload=r)
+ for(let i=0;i<150;i++){if(frame.contentDocument.querySelector('.board'))return;await wait()}
+ throw Error('boot '+frame.contentDocument.body.innerText.slice(0,180))
+ }
+ await size(390,844);await boot()
+ const w=frame.contentWindow,d=frame.contentDocument,$=s=>d.querySelector(s)
+ const click=async s=>{check($(s),'missing '+s);$(s).click();await wait()}
+ const fits=t=>{check(d.documentElement.scrollWidth<=w.innerWidth,'overflow '+t)
+ for(const b of d.querySelectorAll('button,select'))if(b.offsetWidth&&Math.min(b.offsetWidth,b.offsetHeight)<44)throw Error('small '+b.textContent+' '+b.offsetWidth+'x'+b.offsetHeight+' '+t)}
+ const hit=(el)=>{const a=el.getBoundingClientRect();const n=d.elementFromPoint(a.x+a.width/2,a.y+a.height/2);check(n===el,'hit '+el.parentNode.getAttribute('transform'));n.dispatchEvent(new w.MouseEvent('click',{bubbles:true}))}
+ for(const width of [320,375,390,430,768,1024]){
+ await size(width,width===1024?768:900);w.go('world');fits('map '+width)
+ await click('#nav button:nth-child(3)');fits('workshop '+width)
+ await Promise.all([...d.querySelectorAll('dialog img')].map(i=>i.decode()))
+ w.go('learn');w.start('daily')
+ for(let i=0;i<6;i++){
+ const q=w.allQ()[i];q.prompt+='臺灣的風俗與地理環境'.repeat(9);
+ w.go('learn');w.start('daily');
+ const prompt=d.querySelector('#app h2');prompt.textContent=q.prompt;fits('prompt '+width);
+ }
+ w.go('world');w.P().inventory.path=1;w.beginPlacement('path')
+ for(let i=0;i<49;i++)hit(d.querySelectorAll('.plot')[i])
+ delete w.P().inventory.path;w.go('world')
+ log('PASS '+width+' layout, workshop, image decode, 49 hits')
+ }
+ await size(390,844)
+ await click('#nav button:nth-child(2)');await click('[onclick*="daily"]')
+ let kinds=new Set()
+ for(let j=0;j<6;j++){
+ let q=w.allQ().find(q=>d.body.innerText.includes(q.prompt));check(q,'question');kinds.add(q.type)
+ const choose=async val=>{let b=[...d.querySelectorAll('#app button')].find(b=>b.textContent===val);check(b,'option');b.click();await wait()}
+ if(q.type==='choice')await choose(q.answer)
+ else if(q.type==='order'){for(const a of q.answer)await choose(a)}
+ else q.answer.forEach((v,i)=>{let s=d.querySelectorAll('select')[i];s.value=v;s.dispatchEvent(new w.Event('change'))})
+ await size(844,390);await size(390,844);await click('[onclick="check()"]')
+ for(let i=0;i<60&&!$('.good');i++)await wait()
+ check($('.good'),'feedback '+q.type);fits('feedback');await click('[onclick="next()"]')
+ }
+ check(kinds.size===4&&w.P().history.length===6&&w.P().resources.wood===11,'reward')
+ log('PASS 6 answers, 4 types, resize, rewards')
+ await click('#nav button:nth-child(3)');await click('dialog .item button')
+ for(let i=0;i<60&&!$('dialog .celebrate');i++)await wait()
+ await click('dialog .primary');await size(768,1024);await size(1024,768)
+ hit($('.plot'));await click('.controls .primary')
+ check(w.P().land['0,0']==='house','place')
+ hit($('.plot'));await click('[onclick*="moveFrom=clicked"]');hit([...d.querySelectorAll('.plot')].at(-1));await click('.controls .primary')
+ hit([...d.querySelectorAll('.plot')].at(-1));await click('[onclick="putback()"]')
+ await click('.bench .row button');hit($('.plot'));await click('.controls .primary')
+ const before=w.canonical(w.split({profiles:{test:w.P()}}).games)
+ const events=w.canonical(w.P().history)
+ await boot()
+ check(w.canonical(w.split({profiles:{test:w.P()}}).games)===before&&w.canonical(w.P().history)===events,'reload')
+ log('PASS craft, place, move, return, replace, IndexedDB reload')
+ await size(390,844);log('DONE')
+}
+run().catch(e=>log('FAIL '+e.message+' '+e.stack))
+window.addEventListener('pagehide',()=>{frame.remove();indexedDB.deleteDatabase(id)})
+</script>
