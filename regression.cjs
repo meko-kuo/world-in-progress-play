@@ -1,0 +1,60 @@
+// Run with node regression.cjs beta1.html (supply original main/index.html)
+const fs=require('node:fs'),assert=require('node:assert/strict')
+function game(file,old=false){
+ let code=fs.readFileSync(file,'utf8').split('<script>').at(-1).split('</script>')[0].replace(/boot\(\);\s*$/,'')
+ if(!old)code=fs.readFileSync('assets/studio.js','utf8')+'\n'+code
+ return Function('assert','old',`
+ const document={body:{},querySelector:()=>null,querySelectorAll:()=>[],getElementById:()=>({insertAdjacentHTML(){},style:{}})},window={scrollTo(){}},localStorage={setItem(){},getItem(){}},confirm=()=>true
+ ${code}
+ toast=download=()=>{}
+ db={};for(let p of Object.values(state.profiles)){p.learnerId=uuid();p.createdAt=new Date().toISOString()}
+ let fail=false
+ persist=async s=>{if(fail)throw Error('quota');validate(s);const {meta,games,events}=split(s);join(meta,games,events);committed={state:structuredClone(s)}}
+ committed={state:structuredClone(state)}
+ async function idle(){while(busy)await new Promise(r=>setTimeout(r,1))}
+ async function answer(i,ok=true){
+ tab='learn';start('daily');let q=allQ()[i];quiz.items=[q];prepare()
+ if(q.type==='choice')quiz.choice=ok?q.answer:q.options.find(x=>x!==q.answer)
+ else if(q.type==='order')quiz.seq=[...q.answer]
+ else quiz.mapping={...q.answer}
+ await Promise.all([check(),check()]);await idle()
+ }
+ return async fixture=>{
+ if(old){
+ await answer(0);await profile('玩家二');await answer(1);await craft('path');state.disabled.push(allQ()[4].key);P().reports.push({key:allQ()[4].key,time:new Date().toISOString(),reason:'test'});await save()
+ return backup()
+ }
+ const baseline=structuredClone(state)
+ assert(await restore(fixture,'full'));assert.equal(P().history.length,1);assert.equal(P().inventory.path,1)
+ await profile('玩家一');assert.equal(P().history[0].eventId,fixture.payload.events[0].eventId)
+ await restore(fixture,'full');assert.equal(P().history.length,1);assert.equal(state.profiles.玩家二.reports.length,1)
+ const restored=await backup()
+ for(let k of ['events','games'])assert.equal(canonical(restored.payload[k]),canonical(fixture.payload[k]))
+ for(let k of ['reports','settings','disabled','packs','learners'])assert.equal(canonical(restored.payload.meta[k]),canonical(fixture.payload.meta[k]))
+ for(const bad of [null,{...fixture,schemaVersion:4},{...fixture,checksum:'bad'}]){
+ const before=canonical(state);await assert.rejects(restore(bad,'full'));assert.equal(canonical(state),before)}
+ console.log('PASS Beta.1 import, duplicate, two profiles, payload, invalid versions/checksums')
+ state=baseline;await persist(state)
+ start('exam');assert(!quiz)
+ for(let ok of [false,true,true,false]){
+ await answer(0,ok);assert.equal(activeQ('wrong').length,ok?0:1)}
+ assert.equal(P().history.length,4);assert.deepEqual(P().resources,{wood:6,clay:5,idea:4})
+ for(let i=1;i<4;i++){await answer(i);assert(feedback.ok)}
+ assert.equal(P().history.length,7)
+ const stable=canonical(state);fail=true;await answer(4);assert(storageIssue&&!feedback);assert.equal(canonical(state),stable);fail=false
+ console.log('PASS exam exclusion, 4 types, duplicate submit, wrong queue, rewards, save failure')
+ state=structuredClone(baseline);state.profiles.玩家一=fresh();Object.assign(P(),{learnerId:uuid(),createdAt:new Date().toISOString()});await persist(state)
+ go('world');await craft('house');assert.deepEqual(P().resources,{wood:2,clay:2,idea:3})
+ assert.equal(P().inventory.house,1);beginPlacement('house');pick('2,2');assert(!pending);pick('0,0');assert(!P().land['0,0']);confirmPlot();await idle()
+ assert.equal(P().inventory.house,0);assert.equal(P().land['0,0'],'house')
+ moveFrom='0,0';pick('6,6');confirmPlot();await idle();assert.equal(P().land['6,6'],'house');putback();await idle();assert.equal(P().inventory.house,1)
+ const snap=canonical(state);await craft('museum');go('workshop');go('world');assert.equal(canonical(state),snap)
+ P().land={};P().inventory.path=49
+ for(let p of plots){beginPlacement('path');pick(p.key);confirmPlot();await idle();assert.equal(P().land[p.key],'path')}
+ assert.equal(Object.keys(P().land).length,49)
+ for(let k of Object.keys(catalog)){P().resources={wood:9,clay:9,idea:9};await craft(k);assert.equal(revealModel,k)}
+ console.log('PASS craft x8, cost, occupied, confirm, move, return, 49/49, panel isolation')
+ }
+ `)(assert,old)
+}
+;(async()=>{const fixture=await game(process.argv[2],true)();await game('index.html')(fixture)})().catch(e=>{console.error(e);process.exitCode=1})
