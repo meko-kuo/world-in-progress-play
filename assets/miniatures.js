@@ -17,4 +17,45 @@ bridge:'<g stroke="#f1d19a" stroke-width=".8"><path d="M-25 0q25 -25 50 0M-15 8q
 flower:'<g fill="#f9f0c9"><circle cx="-20" cy="4" r="1.5"/><circle cx="-10" cy="6" r="1.7"/><circle cx="10" cy="8" r="1.5"/></g><g fill="#b8cc79"><ellipse cx="-12" cy="0" rx="4" ry="1.7" transform="rotate(-25 -12 0)"/><ellipse cx="10" cy="-1" rx="4" ry="1.7" transform="rotate(25 10 -1)"/></g>',
 path:'<g stroke="#f2e2bd" stroke-width=".7" opacity=".8"><path d="M-18 -3l7 -4m10 12l7 -4m5 -6l6 3m-14 11l5 -3"/></g>',
 lantern:'<path d="M8 -40q-3 9 0 18" fill="none" stroke="#ffdf95" stroke-width="1.2"/><path d="M-15 -40v44" stroke="#b28b60" stroke-width=".8"/><circle cx="12" cy="-13" r="2" fill="#d8a54d"/>'};
-return defs+'<ellipse cx="2" cy="10" rx="30" ry="13" fill="url(#'+uid+'shadow)"/>'+model+(detail[k]||'')+(finishing[k]||'')}
+if(k==='house')return defs+cottage3D(uid);return defs+'<ellipse cx="2" cy="10" rx="30" ry="13" fill="url(#'+uid+'shadow)"/>'+model+(detail[k]||'')+(finishing[k]||'')}
+
+function cottage3D(uid){
+ const p=(x,y,z)=>[(x-y)*.86,(x+y)*.43-z], pt=v=>v.map(n=>n.toFixed(2)).join(',');
+ const face=(verts,fill,stroke='#8c6546',w=.55)=>'<polygon points="'+verts.map(v=>pt(p(...v))).join(' ')+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linejoin="round"/>';
+ const line=(a,b,c,w)=>'<path d="M'+pt(p(...a))+'L'+pt(p(...b))+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+ const grad=n=>'url(#'+uid+n+')';
+ let out='<ellipse cy="9" rx="29" ry="13" fill="'+grad('shadow')+'"/>';
+ out+=face([[-16,-15,0],[16,-15,0],[16,15,0],[-16,15,0]],'#b7bd76');
+ out+=face([[-14,13,0],[14,13,0],[14,13,25],[-14,13,25]],grad('wall'));
+ out+=face([[14,-13,0],[14,13,0],[14,13,25],[14,-13,25]],grad('wallSide'));
+ out+=face([[-14,13,25],[0,13,43],[14,13,25]],grad('wall'));
+ for(let z=5;z<25;z+=5){out+=line([-14,13,z],[14,13,z],'#c9a276',.55);out+=line([14,-13,z],[14,13,z],'#a77d58',.5);for(let x=-10+(z%10?0:4);x<14;x+=8)out+=line([x,13,z-5],[x,13,z],'#c9a276',.45)}
+ // Door and windows sit on the correct wall planes.
+ out+=face([[-5,13.2,0],[3,13.2,0],[3,13.2,15],[-5,13.2,15]],'#86533b','#62422f',.8);
+ out+=line([-1,13.5,2],[-1,13.5,13],'#be9360',.6);
+ out+=face([[6,13.3,9],[12,13.3,9],[12,13.3,18],[6,13.3,18]],'#ffdb83','#8b5734',1.4);
+ out+=line([9,13.5,9],[9,13.5,18],'#8b5734',.75);
+ out+=face([[14.2,-8,9],[14.2,1,9],[14.2,1,18],[14.2,-8,18]],'#ffd071','#79513a',1.3);
+ out+=line([14.4,-3.5,9],[14.4,-3.5,18],'#79513a',.8);
+ out+=face([[-4,13.2,28],[4,13.2,28],[4,13.2,34],[-4,13.2,34]],'#ffd880','#936039',1);
+ // Both roof planes derive from the same ridge; tile rows follow their slopes.
+ for(const side of [-1,1]){
+ const roof=(t,y)=>[side*17*t,y,44-20*t];
+ out+=face([roof(0,-16),roof(1,-16),roof(1,16),roof(0,16)],grad(side===1?'roof':'roofSide'),'#864431',1.1);
+ for(let row=0;row<5;row++)for(let col=0;col<6;col++){
+ const t=row/5,t2=(row+1)/5-.012,y=-16+col*32/6,y2=y+32/6-.25;
+ const vs=[roof(t,y),roof(t2,y),roof(t2,y2),roof(t,y2)];
+ const colors=side===1?['#c76e4c','#db8960','#ba5c42','#d17b53']:['#9b4c35','#b06143','#a45538','#bc704b'];
+ out+=face(vs,colors[(row*7+col*3)%4],'#9b5039',.45);
+ out+=line(vs[0],vs[3],side===1?'#f3b083':'#d18a65',.7);
+ }}
+ out+=line([0,-17,44],[0,17,44],'#a95037',3.2);
+ out+=line([0,-17,45],[0,17,45],'#e9a477',1);
+ out+=face([[5,-8,34],[10,-8,34],[10,-8,51],[5,-8,51]],'#c79c73');
+ out+=face([[10,-8,34],[10,-3,34],[10,-3,51],[10,-8,51]],'#9e7150');
+ out+=face([[4,-9,51],[11,-9,51],[11,-2,51],[4,-2,51]],'#e4c5a1');
+ const [sx,sy]=p(7,-5,53);
+ out+='<g class="smoke" fill="#fff9ec" opacity=".65"><circle cx="'+sx+'" cy="'+(sy-4)+'" r="3"/><circle cx="'+(sx+2)+'" cy="'+(sy-9)+'" r="4"/><circle cx="'+(sx+5)+'" cy="'+(sy-14)+'" r="5"/></g>';
+ for(let i=0;i<5;i++){const [x,y]=p(-13+i*2.3,16,1);out+='<circle cx="'+x+'" cy="'+y+'" r="2.3" fill="#728b46"/><circle cx="'+x+'" cy="'+(y-1.7)+'" r="1.3" fill="'+(i%2?'#f5c879':'#ed9d9d')+'"/>'}
+ return out;
+}
