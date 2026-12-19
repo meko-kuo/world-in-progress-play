@@ -74,6 +74,36 @@ function game(file,old=false){
  for(let p of Object.values(state.profiles)){p.learnerId=uuid();p.createdAt=new Date().toISOString()}
  await persist(state);await useBook();assert.equal(activeQ('exam').length,66)
  const empty=structuredClone(state)
+ {
+ const previous=state
+ state=structuredClone(empty)
+ const clock=Date.parse('2026-12-19T00:00:00+08:00')
+ const pool=activeQ('daily'),groups=progressBySkill(clock)
+ const choices=i=>pool.filter(q=>q.skillIds[0]===groups[i].id)
+ const ev=(id,ago,correct=true,hints=0,j=0)=>({key:choices(id)[j].key,sessionId:'s'+ago,status:'verified',mode:'daily',correct,hints,time:new Date(clock-ago*studyDay+1000).toISOString()})
+ const seq=[ev(0,5),ev(0,4,true,0,1),ev(0,3),ev(0,2,true,0,1)]
+ for(const [i,days] of [1,3,7,14].entries()){
+  const plan=skillPlan(seq.slice(0,i+1).reverse(),clock)
+  assert.equal(plan.due,clock+(days-5+i)*studyDay)
+ }
+ assert.equal(skillPlan([{...ev(0,0),time:new Date(clock-1).toISOString()}],clock).rank,1)
+ const retry=[ev(0,1,false),ev(0,1,true,1)]
+ const assisted=skillPlan(seq.concat(retry),clock)
+ assert.equal(assisted.level,'需要提示');assert.equal(assisted.count,0)
+ assert.equal(assisted.priority,skillPlan(retry.slice(1),clock).priority)
+ P().history=[...retry,ev(1,1,false),ev(2,1,false),ev(3,1,false),ev(4,1,false),ev(4,2,false),ev(5,1),ev(6,2),ev(7,3),{...ev(8,2,false),mode:'exam'}]
+ const plan=dailyBook(pool,clock),ranks=plan.map(q=>progressBySkill(clock).find(g=>g.id===q.skillIds[0]).rank)
+ assert.deepEqual(ranks,[0,0,0,0,1,1,2,2])
+ assert.equal(plan[0].skillIds[0],groups[4].id)
+ assert.equal(progressBySkill(clock)[8].rank,2)
+ assert.equal(dailyBook(choices(0),clock)[0].key!==retry[0].key,true)
+ state.disabled.push(retry[0].key)
+ assert.equal(progressBySkill(clock)[0].rank,2)
+ assert(!dailyBook(pool,clock).some(q=>state.disabled.includes(q.key)))
+ state=previous
+ console.log('PASS 1/3/7/14 Taipei scheduling, retry deduplication, 4/2/2 mix, repeated errors, exam/disabled exclusion, variant')
+ }
+
  const points=new Set(book.questions.map(q=>q.skillIds[0]))
  assert.equal(points.size,20)
  assert.equal(new Set(book.questions.map(q=>q.prompt)).size,66)
