@@ -684,7 +684,7 @@ function mountBuddy(){
   if(quiet)paint(since+.42)
  }
  function goPath(route,end,speed){
-  path=route.slice(1);dest=end;pose=speed;since=now();fx.textContent=''
+  path=route.slice(1);dest=end;pose=speed;since=last=now();fx.textContent=''
   if(!path.length||quiet){at=route.at(-1);x=at.x;y=at.y;arrive()}
  }
  function arrive(){
@@ -740,14 +740,17 @@ function mountBuddy(){
  }
  function frame(ms){
   if(!node.isConnected)return
-  const t=ms/1000,dt=Math.min(.08,t-last)
+  const t=ms/1000,dt=Math.min(.5,t-last)
   if(dt>=1/(worldDog?26:23)&&!document.hidden){
    last=t
    if(path.length){
-    const p=path[0],dx=p.x-x,dy=p.y-y,d=Math.hypot(dx,dy),step=dt*(['run','carry'].includes(pose)?112:52)
+    let step=dt*(['run','carry'].includes(pose)?135:65)
+    while(step>0&&path.length){
+    const p=path[0],dx=p.x-x,dy=p.y-y,d=Math.hypot(dx,dy)
     target=Math.atan2(dx,dy*1.7)
-    if(d<=step){at=path.shift();x=p.x;y=p.y;if(!path.length)arrive()}
-    else{x+=dx*step/d;y+=dy*step/d}
+    if(d<=step){step-=d;at=path.shift();x=p.x;y=p.y;if(!path.length){arrive();break}}
+    else{x+=dx*step/d;y+=dy*step/d;break}
+    }
    }else if(t>=until){
     if(worldDog)wander()
     else if(cheer)act('sit',9999)
