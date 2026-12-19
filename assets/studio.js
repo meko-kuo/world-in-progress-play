@@ -2,7 +2,7 @@
 let pending=null
 const plots=Array.from({length:49},(_,i)=>{
   const x=i%7,y=Math.floor(i/7)
-  return {key:x+','+y,x:286+(x-y)*34,y:216+(x+y)*18,depth:x+y}
+  return {key:x+','+y,x:286+(x-y)*34,y:108+(x+y)*18,depth:x+y}
 }).sort((a,b)=>a.depth-b.depth)
 const sprite=k=>'assets/'+k+'.webp'
 function thumb(k){return '<img class="thumb" alt="'+catalog[k].name+'" src="'+sprite(k)+'">'}
@@ -32,7 +32,7 @@ function board(){
  ${building?'':`<ellipse rx="20" ry="${['pond','flower','path','bridge'].includes(land[p.key])?12:22}" cy="${['pond','flower','path','bridge'].includes(land[p.key])?-7:-26}" fill="transparent"/>`}</g>`).join('')}
  ${plots.map(p=>`<g class="tile" transform="${translate(p)}" onclick="pick('${p.key}')" ${building||land[p.key]?`role="button" tabindex="0" aria-label="${land[p.key]?catalog[land[p.key]].name:'空地'} ${p.key}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pick('${p.key}')}"`:''}>
  <path class="plot" d="${diamond}" fill="${pending===p.key?'#ffe045aa':building?(land[p.key]?'#46391855':'#ffffda33'):'transparent'}" style="pointer-events:${building||land[p.key]?'all':'none'}"/>
- ${building&&!land[p.key]?'<circle r="3.5" fill="#fff9d3" stroke="#80602f"/>':''}</g>`).join('')}
+ ${building&&!land[p.key]?'<circle pointer-events="none" r="3.5" fill="#fff9d3" stroke="#80602f"/>':''}</g>`).join('')}
  ${pending?`<g pointer-events="none" transform="${translate(plots.find(p=>p.key===pending))}"><g opacity=".75">${model(selected||land[moveFrom],0)}</g><path d="${diamond}" stroke="#fff" stroke-width="3" fill="none"/></g>`:''}
  </svg>`
 }

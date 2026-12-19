@@ -23,7 +23,7 @@ async function run(){
  const click=async s=>{check($(s),'missing '+s);$(s).click();await wait()}
  const fits=t=>{check(d.documentElement.scrollWidth<=w.innerWidth,'overflow '+t)
  for(const b of d.querySelectorAll('button,select'))if(b.offsetWidth&&Math.min(b.offsetWidth,b.offsetHeight)<44)throw Error('small '+b.textContent+' '+b.offsetWidth+'x'+b.offsetHeight+' '+t)}
- const hit=(el)=>{const a=el.getBoundingClientRect();const n=d.elementFromPoint(a.x+a.width/2,a.y+a.height/2);check(n===el,'hit '+el.parentNode.getAttribute('transform'));n.dispatchEvent(new w.MouseEvent('click',{bubbles:true}))}
+ const hit=(el)=>{const a=el.getBoundingClientRect();const n=d.elementFromPoint(a.x+a.width/2,a.y+a.height/2);check(n===el,'hit '+el.parentNode.getAttribute('transform')+' '+n?.tagName+' '+n?.className+' '+a.x+' '+a.y);n.dispatchEvent(new w.MouseEvent('click',{bubbles:true}))}
  for(const width of [320,375,390,430,768,1024]){
  await size(width,width===1024?768:900);w.go('world');fits('map '+width)
  await click('#nav button:nth-child(3)');fits('workshop '+width)
