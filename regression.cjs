@@ -91,11 +91,40 @@ function game(file,old=false){
  await answer(7,false);assert.equal(progressBySkill()[0].level,'待加強')
  await profile('玩家二');assert(progressBySkill().every(g=>!g.last))
  state=empty;await persist(state)
- for(let i=0;i<66;i++){await answer(i+6);assert(feedback.ok&&feedback.reward);assert(learn().includes(book.questions[i].source))}
+ for(let i=0;i<66;i++){await answer(i+6);assert(feedback.ok&&feedback.reward);assert(learn().includes('class="loot"'))}
  assert.equal(P().history.length,66);assert.equal(P().resources.wood,71)
  assert(records().includes('20 / 20'));assert(parent().includes('四上社會'))
  const bundle=await backup();await restore(bundle,'full');assert.equal(P().history.length,66)
  console.log('PASS 66 question keys/feedback, 20 skills, unit limits, adaptive substitution, mastery evidence, player isolation, backup roundtrip')
+ state=initial()
+ for(let p of Object.values(state.profiles)){p.learnerId=uuid();p.createdAt=new Date().toISOString()}
+ await persist(state);await useBook();go('learn')
+ const eight=activeQ('daily').filter(q=>q.type==='choice').slice(0,8)
+ async function send(ok=true){
+ const q=quiz.items[quiz.i];quiz.choice=ok?q.answer:q.options.find(x=>x!==q.answer)
+ await Promise.all([check(),check()]);await idle()
+ }
+ start('daily',eight)
+ for(let i=0;i<7;i++){await send();assert.equal(P().resources.wood,5);assert(!learn().includes('獲得三種'));assert(learn().includes('tick'));next()}
+ assert.equal(P().claimQueue.length,7)
+ const save7=await backup(); await restore(save7,'full')
+ assert.equal(P().claimQueue.length,7);assert.equal(P().resources.wood,5)
+ await profile('玩家二');assert(!P().claimQueue);await profile('玩家一')
+ start('daily',eight);for(let i=0;i<7;i++){await send();next()}
+ fail=true;await send();assert(!quiz);assert.equal(P().resources.wood,5);assert.equal(P().claimQueue.length,7)
+ fail=false;start('daily',eight)
+ for(let i=0;i<8;i++){await send();next()}
+ assert.deepEqual(P().resources,{wood:13,clay:12,idea:11});assert.equal(quiz.earned,8)
+ assert(learn().includes('材料送到'));assert.equal(P().rewarded.length,8)
+ await closeRound();assert.equal(P().resources.wood,13)
+ start('daily',eight)
+ for(let i=0;i<8;i++){await send();next()}
+ assert.equal(quiz.earned,0);assert(!learn().includes('class="loot"'))
+ start('daily',activeQ('daily').filter(q=>q.type==='choice').slice(8,10))
+ await send();finishEarly();assert.equal(P().resources.wood,13)
+ start('daily',[eight[0]]);await send(false);assert(feedback.retry);await next();await idle()
+ assert.equal(quiz.earned,1);assert.equal(P().resources.wood,14)
+ console.log('PASS 7 pending, restore, players, final save rollback, +8 once, repeat +0, interrupted carry, final wrong')
  }
  `)(assert,old)
 }
