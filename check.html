@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>Learning preview · browser regression</title>
 <style>body{margin:0}iframe{border:0;display:block}pre{white-space:pre-wrap}</style>
-<pre id="output">Beta.3 · browser regression</pre><iframe title="測試畫面"></iframe>
+<pre id="output">Beta.4 · browser regression</pre><iframe title="測試畫面"></iframe>
 <script>
 const log=t=>document.querySelector('pre').textContent+='\n'+t
 const frame=document.querySelector('iframe')
@@ -8,9 +8,9 @@ const wait=()=>new Promise(r=>setTimeout(r,35))
 const check=(ok,msg)=>{if(!ok)throw Error(msg)}
 const id='qa-'+crypto.randomUUID()
 async function run(){
- const src=await (await fetch('./index.html?build=31',{cache:'no-store'})).text()
- check(src.includes("indexedDB.open('world-in-progress-v02-learning-preview3'"),'preview key')
- const test=src.replaceAll('world-in-progress-v02-learning-preview3',id).replaceAll('world-v02-learning-preview3-export',id)
+ const src=await (await fetch('./index.html?build=4',{cache:'no-store'})).text()
+ check(src.includes("indexedDB.open('world-in-progress-v02-learning-preview4'"),'preview key')
+ const test=src.replaceAll('world-in-progress-v02-learning-preview4',id).replaceAll('world-v02-learning-preview4-export',id)
  const size=async(w,h)=>{frame.width=w;frame.height=h;await wait()}
  const boot=async()=>{
  frame.srcdoc=test
@@ -24,6 +24,27 @@ async function run(){
  const fits=t=>{check(d.documentElement.scrollWidth<=w.innerWidth,'overflow '+t)
  for(const b of d.querySelectorAll('button,select'))if(b.offsetWidth&&Math.min(b.offsetWidth,b.offsetHeight)<44)throw Error('small '+b.textContent+' '+b.offsetWidth+'x'+b.offsetHeight+' '+t)}
  const hit=(el)=>{const a=el.getBoundingClientRect();const n=d.elementFromPoint(a.x+a.width/2,a.y+a.height/2);check(n===el,'hit '+el.parentNode.getAttribute('transform')+' '+n?.tagName+' '+n?.className+' '+a.x+' '+a.y);n.dispatchEvent(new w.MouseEvent('click',{bubbles:true}))}
+ await size(320,800);w.go('world')
+ check($('.dog canvas'),'dog mounted');await click('.dog')
+ check($('.dog i').textContent==='♥','pet')
+ await click('.meet');fits('pup dialog')
+ const portrait=$('.portrait canvas'),ctx=portrait.getContext('2d')
+ check(ctx.getImageData(0,0,320,320).data.some(x=>x),'rendered')
+ $('.pupPanel input').value='奶茶';await click('.pupPanel form button')
+ for(let n=0;n<60&&$('.pupPanel h2')?.textContent!=='奶茶';n++)await wait()
+ check($('.pupPanel h2').textContent==='奶茶','rename')
+ await click('.pActions button:nth-child(2)');check($('.portrait i').textContent.includes('z'),'sleep')
+ await click('.closeP')
+ await boot();d=frame.contentDocument
+ check($('.meet').innerText.includes('奶茶'),'dog reload')
+ await click('#玩家二');check(!$('.meet').innerText.includes('奶茶'),'dog isolation')
+ await click('#玩家一')
+ w.pick('3,3');await click('[onclick*="moveFrom=clicked"]')
+ w.pick('2,3');await click('.controls .primary')
+ check(w.P().pup.garden,'garden')
+ w.pick('2,3');await click('[onclick*="moveFrom=clicked"]')
+ w.pick('3,3');await click('.controls .primary')
+ log('PASS 3D puppy, pet, sleep, rename, reload, player isolation and story')
  for(const width of [320,375,390,430,768,1024]){
  await size(width,width===1024?768:900);w.go('world');fits('map '+width)
  await click('#nav button:nth-child(3)');fits('workshop '+width)
@@ -62,7 +83,7 @@ async function run(){
  hit($('.plot'));await click('.controls .primary')
  check(w.P().land['0,0']==='house','place')
  hit($('.plot'));await click('[onclick*="moveFrom=clicked"]');hit([...d.querySelectorAll('.plot')].at(-1));await click('.controls .primary')
- hit([...d.querySelectorAll('.plot')].at(-1));await click('[onclick="putback()"]')
+ await wait();await click('[onclick="putback()"]')
  await click('.bench .row button');hit($('.plot'));await click('.controls .primary')
  const before=w.canonical(w.split({profiles:{test:w.P()}}).games)
  let events=w.canonical(w.P().history)
@@ -97,7 +118,7 @@ async function run(){
    for(let i=0;i<60&&!$('.good,.prize');i++)await wait()
    fits('response '+q.key)
    if(idx%8===7||idx===65){
-     check($('.prize[open]')&&d.querySelectorAll('.loot svg').length===3,'icons')
+     check(w.P().pup.days.length===1&&$('.cheer canvas')&&$('.prize[open]')&&d.querySelectorAll('.loot svg').length===3,'icons')
      check([...d.querySelectorAll('.loot strong')].every(el=>el.textContent==='+'+(idx%8+1)),'quantities')
      check(w.P().resources.wood===initialWood+1+idx,'balance')
      await click('.prize button:last-child')

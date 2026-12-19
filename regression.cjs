@@ -73,6 +73,29 @@ function game(file,old=false){
  state=initial()
  for(let p of Object.values(state.profiles)){p.learnerId=uuid();p.createdAt=new Date().toISOString()}
  await persist(state);await useBook();assert.equal(activeQ('exam').length,66)
+ {
+ const player=fresh(),q=activeQ('daily')[0],at=Date.parse('2026-12-20T15:58:00Z')
+ pupDay(player,[demo.questions[0]],at);assert(!player.pup)
+ for(let i=0;i<8;i++){
+  for(let n=0;n<2;n++)pupDay(player,[q],at+i*studyDay)
+  assert.equal(pupInfo(player).days,i+1)
+  assert.equal(pupInfo(player).level,[1,1,2,2,3,3,3,4][i])
+ }
+ assert(!gardenReady(player.land))
+ delete player.land['3,3'];player.land['2,3']='flower';gardenCheck(player);assert(player.pup.garden)
+ for(const path of dogRoutes(player.land))for(const pos of path)assert(!player.land[pos.key])
+ assert.equal(dogRoutes(Object.fromEntries(plots.map(p=>[p.key,'house']))).length,0)
+ const local=structuredClone(state),remote=structuredClone(state)
+ remote.profiles.玩家一.pup=player.pup
+ assert(!planRestore(local,remote,'learning').state.profiles.玩家一.pup)
+ assert.deepEqual(planRestore(local,remote,'game').state.profiles.玩家一.pup,player.pup)
+ assert.throws(()=>checkPet({name:' ',days:[]}))
+ petData().name='奶糖'
+ await save()
+ const pack=await backup();P().pup.name='豆豆';await save();await restore(pack,'full')
+ assert.equal(pupInfo().name,'奶糖');assert.equal(pupInfo(state.profiles.玩家二).name,'奶油')
+ console.log('PASS pup milestones, daily cap, demo excluded, garden, routes, full map, backup and isolation')
+ }
  const empty=structuredClone(state)
  {
  const previous=state
