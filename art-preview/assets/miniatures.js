@@ -1,0 +1,61 @@
+/* Independent miniature renderer. No game state, learner data, or storage access. */
+let artSerial=0;
+function art(k){const uid='model'+(++artSerial);const palette={roof:['#e9a47b','#a44c37'],roofSide:['#b77552','#723c2d'],wall:['#fff0cc','#d7b17e'],wallSide:['#e1b987','#a4774d'],leaf:['#c4d68c','#688849'],leafDark:['#a7bf70','#527641'],leafLight:['#e0e7a6','#91ad60'],water:['#b6e2d7','#438d99'],wood:['#e1ba7a','#93663e'],dome:['#b4d7df','#547b99'],stone:['#e5d6b6','#ab9774'],pink:['#ffd2ce','#d7808e'],gold:['#fff0a0','#d6a14d']};const defs='<defs>'+Object.entries(palette).map(([n,c])=>'<linearGradient id="'+uid+n+'" x1="0%" y1="0%" x2="75%" y2="100%"><stop stop-color="'+c[0]+'"/><stop offset="100%" stop-color="'+c[1]+'"/></linearGradient>').join('')+'<radialGradient id="'+uid+'shadow"><stop stop-color="#493b27" stop-opacity=".35"/><stop offset="100%" stop-color="#493b27" stop-opacity="0"/></radialGradient></defs>';const sh='<ellipse cx="0" cy="9" rx="27" ry="10" fill="#514f30" opacity=".22"/>';const a={
+house:'<path d="M-26 -28L0 -15 26 -28V5L0 19 -26 5Z" fill="#eed0a3" stroke="#af855d" stroke-width=".7"/><path d="M0 -15L26 -28V5L0 19Z" fill="#c49a70"/><path d="M-32 -27L-9 -56 31 -30 2 -9Z" fill="#b8664b" stroke="#8c493b"/><path d="M-9 -56L18 -50 35 -25 31 -30Z" fill="#8e4939"/><g stroke="#e19a70" stroke-width="1.4"><path d="M-24 -36L10 -15M-17 -45L19 -23M-11 -53L26 -30M-18 -32L-5 -48M-5 -24L8 -40M7 -17L20 -33"/></g><path d="M15 -48v-12l8 4v13" fill="#9a6b50"/><g class="smoke" fill="#fff8de" opacity=".6"><circle cx="19" cy="-63" r="4"/><circle cx="22" cy="-69" r="5"/></g><path d="M-16 9v-18l10 5v18" fill="#79573e"/><path d="M7 -8l12 -6v12L7 4Z" fill="#ffd875" stroke="#93623e" stroke-width="2"/><path class="glow" d="M7 -8l12 -6v12L7 4Z" fill="#fff1a2" opacity=".65"/><path d="M13 -11v12M7 -2l12 -6" stroke="#93623e"/><path d="M5 5l16 -7v5L5 11Z" fill="#ad6a48"/><g fill="#f3af94"><circle cx="8" cy="2" r="2"/><circle cx="13" cy="0" r="2"/><circle cx="18" cy="-3" r="2"/></g>',
+tree:'<path d="M-4 12L-3 -28H4L5 12Z" fill="#95734a"/><path d="M0 -8l-12 -13M0 -13l11 -14" stroke="#95734a" stroke-width="4"/><g class="sway" stroke="#66864d" stroke-width=".7"><ellipse cx="0" cy="-29" rx="22" ry="24" fill="#75954e"/><ellipse cx="-11" cy="-33" rx="16" ry="17" fill="#a5b969"/><ellipse cx="10" cy="-36" rx="16" ry="19" fill="#8fab58"/><ellipse cx="-2" cy="-47" rx="13" ry="12" fill="#b5c778"/><g fill="#d2d99a" stroke="none"><circle cx="-14" cy="-38" r="3"/><circle cx="5" cy="-50" r="3"/><circle cx="12" cy="-29" r="3"/></g></g><g class="flutter"><path d="M18 -51q5 -5 10 0l-5 2Z" fill="#e9edf0"/><path d="M23 -51l5 -5 2 6" fill="#769fb0"/></g>',
+pond:'<ellipse cy="2" rx="29" ry="16" fill="#aa9878"/><ellipse cy="-1" rx="25" ry="12" fill="#65aab2"/><ellipse cy="-3" rx="20" ry="8" fill="#9bd0ca" opacity=".7"/><g fill="none" stroke="#e9f5d8" stroke-width="1.2"><ellipse class="ripple" cx="4" cy="0" rx="10" ry="4"/><path d="M-18 -4q8 -3 15 0"/></g><g fill="#78924e"><ellipse cx="-14" cy="4" rx="6" ry="3"/><ellipse cx="15" cy="-3" rx="5" ry="3"/></g><circle cx="-14" cy="2" r="3" fill="#eda9b3"/><g class="visitor" fill="#fff3cd"><ellipse cx="-9" cy="-4" rx="4" ry="3"/><circle cx="-6" cy="-7" r="2.5"/><path d="M-4 -7l3 1-3 1" fill="#dc9b42"/></g>',
+lantern:'<path d="M-13 12V-47H12" stroke="#77583a" stroke-width="4" fill="none"/><path d="M-20 12l7 -5 7 5" fill="#a88a5d"/><ellipse class="glow" cx="12" cy="-30" rx="15" ry="19" fill="#ffe29a" opacity=".4"/><ellipse cx="12" cy="-30" rx="10" ry="14" fill="#ce7850" stroke="#996046"/><path d="M12 -44v28m-5 -26v24m10 -24v24" stroke="#f9c67e"/><path d="M12 -16v9" stroke="#b57a36" stroke-width="2"/>',
+museum:'<path d="M-29 -28L0 -14 29 -28V5L0 20 -29 5Z" fill="#e5cf9e" stroke="#b8a071"/><path d="M0 -14L29 -28V5L0 20Z" fill="#bca97d"/><path d="M-32 -27L0 -45 32 -27 0 -10Z" fill="#78978c"/><path d="M-17 -36Q-15 -63 0 -63Q16 -63 18 -36Z" fill="#6a93aa" stroke="#4e7186"/><path d="M0 -63q-8 12 -8 26M0 -63q8 12 8 26" fill="none" stroke="#d7c38e" stroke-width="2"/><path d="M0 -64v-12l10 4-10 4" stroke="#a87b46" fill="#da9865"/><path d="M-21 4v-23m12 29v-23m20 23v-23m11 16v-23" stroke="#fff0c7" stroke-width="5"/><path d="M-5 16V0L5 -5V16" fill="#594938"/><path class="door" d="M-5 16V0L5 -5V16" fill="#a17b50"/><path d="M-13 16L0 22 13 16M-14 20L0 26 14 20" fill="none" stroke="#d4b987" stroke-width="3"/>',
+path:'<path d="M-29 0L0 -15 29 0 0 15Z" fill="#cabb9d" stroke="#a39578"/><path d="M-20 -4L9 10M-9 -10L20 4M-20 4L9 -10M-9 10L20 -4" stroke="#a99a7e"/><circle class="step" cx="0" cy="0" r="3" fill="#f9e1a0" opacity=".6"/>',
+flower:'<ellipse cy="3" rx="25" ry="12" fill="#839653"/><g stroke="#5d783f" stroke-width="1.5"><path d="M-16 6v-12M-5 8v-14M7 4v-14M17 7v-10"/></g><g fill="#e9a5ad"><circle cx="-16" cy="-7" r="5"/><circle cx="7" cy="-11" r="5"/></g><g fill="#f1ce72"><circle cx="-5" cy="-7" r="5"/><circle cx="17" cy="-4" r="5"/></g><g fill="#fff1bd"><circle cx="-16" cy="-7" r="1.8"/><circle cx="7" cy="-11" r="1.8"/></g><g class="flutter"><path d="M0 -18q-8 -9 -7 -1q0 5 7 2q7 3 7 -2q1 -8 -7 1" fill="#e8b55f"/></g>',
+bridge:'<path d="M-28 4Q0 -26 28 4L15 13Q0 -6 -15 13Z" fill="#b58b55" stroke="#86603b"/><path d="M-28 -1Q0 -30 28 -1M-15 7Q0 -12 15 7" stroke="#805a35" stroke-width="3" fill="none"/><path d="M-20 -7l12 13M-10 -13L2 2M0 -15L12 5M10 -13L22 8" stroke="#e0ba80" stroke-width="2"/><g class="visitor"><ellipse cx="-13" cy="-5" rx="4" ry="3" fill="#f7e4bd"/><circle cx="-10" cy="-8" r="2" fill="#f7e4bd"/></g>'};const colors={'#b8664b':'roof','#8e4939':'roofSide','#eed0a3':'wall','#c49a70':'wallSide','#75954e':'leafDark','#a5b969':'leafLight','#8fab58':'leaf','#b5c778':'leafLight','#65aab2':'water','#b58b55':'wood','#95734a':'wood','#6a93aa':'dome','#e5cf9e':'wall','#bca97d':'wallSide','#cabb9d':'stone','#e9a5ad':'pink','#f1ce72':'gold'};let model=(a[k]||'').replace(/fill="(#[0-9a-f]{6})"/g,(m,c)=>colors[c]?'fill="url(#'+uid+colors[c]+')"':m);const detail={house:'<path d="M-25 5L0 19 26 5" fill="none" stroke="#8e6a46" stroke-width="1.5"/><path d="M-24 -17l5 3m-4 4l8 4m-9 4l5 3" stroke="#c09a70" opacity=".65"/><path d="M-18 10l9 5 5 -2-9 -5Z" fill="#cfb48b"/>',tree:'<path d="M-10 9q8 -8 15 0" stroke="#788c4e" stroke-width="2" fill="none"/><g fill="#e6d9a5"><circle cx="-14" cy="10" r="1.4"/><circle cx="11" cy="8" r="1.5"/></g>',pond:'<g fill="#ded1ac"><ellipse cx="-25" cy="2" rx="4" ry="2"/><ellipse cx="18" cy="11" rx="4" ry="2"/><ellipse cx="25" cy="4" rx="3" ry="2"/></g>',museum:'<path d="M-22 -24L0 -13 23 -24" fill="none" stroke="#f2deb1" stroke-width="2"/><path d="M-4 -28h8" stroke="#e9d3a0" stroke-width="2"/>',bridge:'<path d="M-23 3L-23 -4M21 3V-4" stroke="#805a35" stroke-width="2"/>',flower:'<g fill="#f9ecc7"><circle cx="-5" cy="-7" r="1.7"/><circle cx="17" cy="-4" r="1.7"/></g>',path:'<path d="M-25 0L0 13 25 0" fill="none" stroke="#f4e4c4" stroke-width="1.2"/>',lantern:'<path d="M4 -44h16M5 -16h14" stroke="#8e5635" stroke-width="2"/>'};const finishing={
+house:'<g stroke="#f2cd97" stroke-width=".8" opacity=".8"><path d="M-23 -23l18 10m-17 -4l18 10m-18 -4l18 10m-18 -4l6 3"/><path d="M-19 -23v6m9 -1v6m-10 -1v6"/></g><g fill="#f8e8ba"><path d="M-20 9l4 -2 7 4 -4 2Z"/><path d="M-19 14l6 -3 7 4 -6 3Z"/></g><path d="M-25 6l5 -2m37 4l5 -2" stroke="#6f864b" stroke-width="2"/>',
+tree:'<g fill="none" stroke="#e7eab2" stroke-width=".65" opacity=".7"><path d="M-20 -37q4 -8 11 -9M-8 -53q6 -4 12 -3M8 -43q8 -3 13 5"/></g><path d="M-2 -8l1 14m3 -12l1 9" stroke="#d0a66a" stroke-width=".8"/><g fill="#e6c278"><circle cx="-18" cy="3" r="1.8"/><circle cx="14" cy="6" r="1.5"/></g>',
+pond:'<g fill="none" stroke="#d9f2dc" stroke-width=".8" opacity=".9"><path d="M-21 -1q5 -2 9 0M0 5q5 -2 10 0M12 -6q4 -1 7 1"/></g><path d="M-15 4l-5 -1 1 -1m35 -1l3 1" stroke="#c4d58e" stroke-width=".7"/><g fill="#ede2c0"><ellipse cx="-19" cy="10" rx="2.8" ry="1.4"/><ellipse cx="23" cy="-3" rx="2" ry="1.2"/></g>',
+museum:'<g stroke="#b69967" stroke-width=".7"><path d="M-22 -17V1M-19 -17V3M-11 -11V8M-8 -11V10M10 -11V10M13 -11V8M21 -17V3M24 -17V1"/></g><path d="M-12 -38q1 -13 10 -19" fill="none" stroke="#e1eef0" stroke-width="1.4" opacity=".8"/><path d="M-23 6l4 2m39 -2l-4 2" stroke="#f7e4b1" stroke-width="2"/>',
+bridge:'<g stroke="#f1d19a" stroke-width=".8"><path d="M-25 0q25 -25 50 0M-15 8q15 -15 30 0"/></g><g fill="#73583a"><circle cx="-18" cy="-6" r=".9"/><circle cx="-6" cy="-13" r=".9"/><circle cx="6" cy="-13" r=".9"/><circle cx="18" cy="-6" r=".9"/></g>',
+flower:'<g fill="#f9f0c9"><circle cx="-20" cy="4" r="1.5"/><circle cx="-10" cy="6" r="1.7"/><circle cx="10" cy="8" r="1.5"/></g><g fill="#b8cc79"><ellipse cx="-12" cy="0" rx="4" ry="1.7" transform="rotate(-25 -12 0)"/><ellipse cx="10" cy="-1" rx="4" ry="1.7" transform="rotate(25 10 -1)"/></g>',
+path:'<g stroke="#f2e2bd" stroke-width=".7" opacity=".8"><path d="M-18 -3l7 -4m10 12l7 -4m5 -6l6 3m-14 11l5 -3"/></g>',
+lantern:'<path d="M8 -40q-3 9 0 18" fill="none" stroke="#ffdf95" stroke-width="1.2"/><path d="M-15 -40v44" stroke="#b28b60" stroke-width=".8"/><circle cx="12" cy="-13" r="2" fill="#d8a54d"/>'};
+if(k==='house')return defs+cottage3D(uid);return defs+'<ellipse cx="2" cy="10" rx="30" ry="13" fill="url(#'+uid+'shadow)"/>'+model+(detail[k]||'')+(finishing[k]||'')}
+
+function cottage3D(uid){
+ const p=(x,y,z)=>[(x-y)*.86,(x+y)*.43-z], pt=v=>v.map(n=>n.toFixed(2)).join(',');
+ const face=(verts,fill,stroke='#8c6546',w=.55)=>'<polygon points="'+verts.map(v=>pt(p(...v))).join(' ')+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linejoin="round"/>';
+ const line=(a,b,c,w)=>'<path d="M'+pt(p(...a))+'L'+pt(p(...b))+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+ const grad=n=>'url(#'+uid+n+')';
+ let out='<ellipse cy="9" rx="29" ry="13" fill="'+grad('shadow')+'"/>';
+ out+=face([[-16,-15,0],[16,-15,0],[16,15,0],[-16,15,0]],'#b7bd76');
+ out+=face([[-14,13,0],[14,13,0],[14,13,25],[-14,13,25]],grad('wall'));
+ out+=face([[14,-13,0],[14,13,0],[14,13,25],[14,-13,25]],grad('wallSide'));
+ out+=face([[-14,13,25],[0,13,43],[14,13,25]],grad('wall'));
+ for(let z=5;z<25;z+=5){out+=line([-14,13,z],[14,13,z],'#c9a276',.55);out+=line([14,-13,z],[14,13,z],'#a77d58',.5);for(let x=-10+(z%10?0:4);x<14;x+=8)out+=line([x,13,z-5],[x,13,z],'#c9a276',.45)}
+ // Door and windows sit on the correct wall planes.
+ out+=face([[-5,13.2,0],[3,13.2,0],[3,13.2,15],[-5,13.2,15]],'#86533b','#62422f',.8);
+ out+=line([-1,13.5,2],[-1,13.5,13],'#be9360',.6);
+ out+=face([[6,13.3,9],[12,13.3,9],[12,13.3,18],[6,13.3,18]],'#ffdb83','#8b5734',1.4);
+ out+=line([9,13.5,9],[9,13.5,18],'#8b5734',.75);
+ out+=face([[14.2,-8,9],[14.2,1,9],[14.2,1,18],[14.2,-8,18]],'#ffd071','#79513a',1.3);
+ out+=line([14.4,-3.5,9],[14.4,-3.5,18],'#79513a',.8);
+ out+=face([[-4,13.2,28],[4,13.2,28],[4,13.2,34],[-4,13.2,34]],'#ffd880','#936039',1);
+ // Both roof planes derive from the same ridge; tile rows follow their slopes.
+ for(const side of [-1,1]){
+ const roof=(t,y)=>[side*17*t,y,44-20*t];
+ out+=face([roof(0,-16),roof(1,-16),roof(1,16),roof(0,16)],grad(side===1?'roof':'roofSide'),'#864431',1.1);
+ for(let row=0;row<5;row++)for(let col=0;col<6;col++){
+ const t=row/5,t2=(row+1)/5-.012,y=-16+col*32/6,y2=y+32/6-.25;
+ const vs=[roof(t,y),roof(t2,y),roof(t2,y2),roof(t,y2)];
+ const colors=side===1?['#c76e4c','#db8960','#ba5c42','#d17b53']:['#9b4c35','#b06143','#a45538','#bc704b'];
+ out+=face(vs,colors[(row*7+col*3)%4],'#9b5039',.45);
+ out+=line(vs[0],vs[3],side===1?'#f3b083':'#d18a65',.7);
+ }}
+ out+=line([0,-17,44],[0,17,44],'#a95037',3.2);
+ out+=line([0,-17,45],[0,17,45],'#e9a477',1);
+ out+=face([[5,-8,34],[10,-8,34],[10,-8,51],[5,-8,51]],'#c79c73');
+ out+=face([[10,-8,34],[10,-3,34],[10,-3,51],[10,-8,51]],'#9e7150');
+ out+=face([[4,-9,51],[11,-9,51],[11,-2,51],[4,-2,51]],'#e4c5a1');
+ const [sx,sy]=p(7,-5,53);
+ out+='<g class="smoke" fill="#fff9ec" opacity=".65"><circle cx="'+sx+'" cy="'+(sy-4)+'" r="3"/><circle cx="'+(sx+2)+'" cy="'+(sy-9)+'" r="4"/><circle cx="'+(sx+5)+'" cy="'+(sy-14)+'" r="5"/></g>';
+ for(let i=0;i<5;i++){const [x,y]=p(-13+i*2.3,16,1);out+='<circle cx="'+x+'" cy="'+y+'" r="2.3" fill="#728b46"/><circle cx="'+x+'" cy="'+(y-1.7)+'" r="1.3" fill="'+(i%2?'#f5c879':'#ed9d9d')+'"/>'}
+ return out;
+}
