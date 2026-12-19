@@ -8,7 +8,7 @@ const wait=()=>new Promise(r=>setTimeout(r,35))
 const check=(ok,msg)=>{if(!ok)throw Error(msg)}
 const id='qa-'+crypto.randomUUID()
 async function run(){
- const src=await (await fetch('./index.html?build=4',{cache:'no-store'})).text()
+ const src=await (await fetch('./index.html?build=41',{cache:'no-store'})).text()
  check(src.includes("indexedDB.open('world-in-progress-v02-learning-preview4'"),'preview key')
  const test=src.replaceAll('world-in-progress-v02-learning-preview4',id).replaceAll('world-v02-learning-preview4-export',id)
  const size=async(w,h)=>{frame.width=w;frame.height=h;await wait()}
@@ -38,6 +38,20 @@ async function run(){
  await boot();d=frame.contentDocument
  check($('.meet').innerText.includes('奶茶'),'dog reload')
  await click('#玩家二');check(!$('.meet').innerText.includes('奶茶'),'dog isolation')
+ await click('.goShop');fits('shop 320')
+ const use=async(key,pose)=>{
+  await click('[data-good="'+key+'"]')
+  for(let i=0;i<80&&!$('.pupMsg')?.innerText;i++)await wait()
+  check(w.P().pup.goods.includes(key)&&$('.pupMsg').innerText.includes('已兌換'),key+' received')
+  check($('.portrait canvas').getContext('2d').getImageData(0,0,320,320).data.some(x=>x),pose+' rendered')
+ }
+ await use('feed','eat');await use('mat','nap')
+ check($('[data-good="disc"]').disabled,'short on materials')
+ await click('.closeP');await boot();d=frame.contentDocument
+ await click('.goShop');check($('[data-good="feed"]').innerText==='餵一碗','shop reload')
+ await click('[data-good="feed"]');check(w.P().resources.idea===2,'no second charge')
+ await click('.closeP')
+ log('PASS shop 320, feed, bed, insufficient funds, reuse after reload')
  await click('#玩家一')
  w.pick('3,3');await click('[onclick*="moveFrom=clicked"]')
  w.pick('2,3');await click('.controls .primary')
@@ -129,6 +143,8 @@ async function run(){
      await click('[onclick="next()"]')
    }
  }
+ w.go('world');await click('.goShop');await use('disc','catch');await click('.closeP')
+ log('PASS flying disc')
  w.go('records');check(d.body.innerText.includes('20 / 20'),'coverage');fits('records')
  await boot();d=frame.contentDocument
  check(w.P().history.length===73&&w.usingBook(),'new reload')
