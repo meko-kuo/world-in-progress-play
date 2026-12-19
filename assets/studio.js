@@ -25,7 +25,7 @@ function board(){
  return `<svg class="board ${building?'building':''}" viewBox="0 0 572 403" aria-label="微縮模型地圖">
  <defs><radialGradient id="shade"><stop stop-color="#3c250f" stop-opacity=".68"/><stop offset="1" stop-color="#433020" stop-opacity="0"/></radialGradient>
  <radialGradient id="light"><stop stop-color="#fff3a3"/><stop offset="1" stop-color="#ffab24" stop-opacity="0"/></radialGradient></defs>
- <image href="assets/meadow.webp" width="572" height="572" y="-70" pointer-events="none"/>
+ <image href="assets/meadow.webp?v=3" width="572" height="572" y="-70" pointer-events="none"/>
  <g pointer-events="none">${models.map(p=>`<ellipse transform="${translate(p)}" cx="3" cy="2" rx="37" ry="17" fill="url(#shade)"/>`).join('')}</g>
  ${models.map((p,i)=>`<g transform="${translate(p)}" class="figure" onclick="pick('${p.key}')">
  <g class="${clicked===p.key?'bounce':''}">${model(land[p.key],i)}</g>
@@ -60,7 +60,7 @@ function world(){
  <b>${pending?'確認位置':'點選空地'} · ${catalog[building].name}</b>
  <button onclick="selected=moveFrom=pending=null;render()">取消</button>
  <button class="primary" ${pending?'':'disabled'} onclick="confirmPlot()">放這裡</button>`
- :item?`<b>${catalog[item].name}</b><button onclick="moveFrom=clicked;render()">移動模型</button><button onclick="putback()">收回背包</button><button aria-label="取消選取" onclick="clicked=null;render()">×</button>`
+ :item?`${thumb(item)}<b>${catalog[item].name}</b><button onclick="moveFrom=clicked;render()">移動模型</button><button onclick="putback()">收回背包</button><button aria-label="取消選取" onclick="clicked=null;render()">×</button>`
  :`<b>${state.active} 的小小世界　${Object.keys(p.land).length} / 49</b>`}</div></section>
  <aside class="panel bench">
  <h2>模型工坊</h2>
