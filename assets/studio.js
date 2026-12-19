@@ -4,10 +4,10 @@ const plots=Array.from({length:49},(_,i)=>{
   const x=i%7,y=Math.floor(i/7)
   return {key:x+','+y,x:286+(x-y)*34,y:108+(x+y)*18,depth:x+y}
 }).sort((a,b)=>a.depth-b.depth)
-const sprite=k=>'assets/'+k+'.webp'
+const sprite=k=>facility(k)?yardSprite(k):'assets/'+k+'.webp'
 function thumb(k){return '<img class="thumb" alt="'+catalog[k].name+'" src="'+sprite(k)+'">'}
 function model(k,i){
-  const width={house:103,tree:104,museum:98,flower:83,lantern:87,pond:97,path:99,bridge:89}[k]
+  const width={mat:84,pool:85,house:103,tree:104,museum:98,flower:83,lantern:87,pond:97,path:99,bridge:89}[k]
   const fx={
     house:'<g transform="translate(16 -58)">'+[0,1,2].map(n=>`<circle class="puff" fill="#fff8e7" r="3.4" style="animation-delay:-${n*1.8}s"/>`).join('')+'</g>',
     pond:'<ellipse class="wave" cy="-6" rx="11" ry="5" fill="none" stroke="#edffff" stroke-width="1.5"/>',
@@ -51,7 +51,7 @@ function beginPlacement(k){
 }
 function world(){
  const p=P(), item=p.land[clicked],building=selected||p.land[moveFrom]
- const stock=Object.entries(p.inventory).filter(([,n])=>n>0)
+ const stock=Object.entries(yardStock(p)).filter(([,n])=>n>0)
  const resources='<div class="supplies">'+Object.entries(p.resources).map(([k,n])=>`<span>${types[k]} <strong>${n}</strong></span>`).join('')+'</div>'
  const bag=stock.map(([k,n])=>`<button onclick="beginPlacement('${k}')">${catalog[k].name} ×${n}</button>`).join('')
  return `<div class="studio"><section class="scene">
@@ -60,7 +60,7 @@ function world(){
  <b>${pending?'確認位置':'點選空地'} · ${catalog[building].name}</b>
  <button onclick="selected=moveFrom=pending=null;render()">取消</button>
  <button class="primary" ${pending?'':'disabled'} onclick="confirmPlot()">放這裡</button>`
- :item?`${thumb(item)}<b>${catalog[item].name}</b><button onclick="moveFrom=clicked;render()">移動模型</button><button onclick="putback()">收回背包</button><button aria-label="取消選取" onclick="clicked=null;render()">×</button>`
+ :item?`${thumb(item)}<b>${catalog[item].name}</b><button onclick="moveFrom=clicked;render()">移動模型</button>${facility(item)?`<button onclick="yardPlay('${item}')">${item==='pool'?'玩水':'睡覺'}</button>`:''}<button onclick="putback()">收回背包</button><button aria-label="取消選取" onclick="clicked=null;render()">×</button>`
  :`<b>${state.active} 的小小世界　${Object.keys(p.land).length} / 49</b>`}</div></section>
  <aside class="panel bench">
  <h2>模型工坊</h2>
@@ -73,5 +73,5 @@ function world(){
  ${revealModel?`<div class="celebrate"><h2>新模型完成！</h2>${thumb(revealModel)}<p>${catalog[revealModel].name}</p><button class="primary" onclick="beginPlacement(revealModel)">開始放置</button></div>`:
  `<div class="lid"><div class="row between"><h2>模型工坊</h2><button onclick="go('world')">回地圖</button></div>${resources}</div>
  ${bag?'<h3>背包</h3><div class="row">'+bag+'</div>':''}
- ${Object.entries(catalog).map(([k,v])=>`<div class="item">${thumb(k)}<div class="grow"><b>${v.name}</b><br><small>${Object.entries(v.cost).map(([r,n])=>types[r]+' '+n).join(' · ')}</small></div><button ${Object.entries(v.cost).every(([r,n])=>p.resources[r]>=n)?'':'disabled'} onclick="craft('${k}')">製造</button></div>`).join('')}`}</dialog>`:''}`
+ ${Object.entries(catalog).filter(([k])=>!facility(k)).map(([k,v])=>`<div class="item">${thumb(k)}<div class="grow"><b>${v.name}</b><br><small>${Object.entries(v.cost).map(([r,n])=>types[r]+' '+n).join(' · ')}</small></div><button ${Object.entries(v.cost).every(([r,n])=>p.resources[r]>=n)?'':'disabled'} onclick="craft('${k}')">製造</button></div>`).join('')}`}</dialog>`:''}`
 }

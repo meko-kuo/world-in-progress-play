@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>Learning preview · browser regression</title>
 <style>body{margin:0}iframe{border:0;display:block}pre{white-space:pre-wrap}</style>
-<pre id="output">Beta.4 · browser regression</pre><iframe title="測試畫面"></iframe>
+<pre id="output">Beta.5 · browser regression</pre><iframe title="測試畫面"></iframe>
 <script>
 const log=t=>document.querySelector('pre').textContent+='\n'+t
 const frame=document.querySelector('iframe')
@@ -8,9 +8,9 @@ const wait=()=>new Promise(r=>setTimeout(r,35))
 const check=(ok,msg)=>{if(!ok)throw Error(msg)}
 const id='qa-'+crypto.randomUUID()
 async function run(){
- const src=await (await fetch('./index.html?build=41',{cache:'no-store'})).text()
- check(src.includes("indexedDB.open('world-in-progress-v02-learning-preview4'"),'preview key')
- const test=src.replaceAll('world-in-progress-v02-learning-preview4',id).replaceAll('world-v02-learning-preview4-export',id)
+ const src=await (await fetch('./index.html?build=5',{cache:'no-store'})).text()
+ check(src.includes("indexedDB.open('world-in-progress-v02-learning-preview5'"),'preview key')
+ const test=src.replaceAll('world-in-progress-v02-learning-preview5',id).replaceAll('world-v02-learning-preview5-export',id)
  const size=async(w,h)=>{frame.width=w;frame.height=h;await wait()}
  const boot=async()=>{
  frame.srcdoc=test
@@ -133,11 +133,11 @@ async function run(){
    fits('response '+q.key)
    if(idx%8===7||idx===65){
      check(w.P().pup.days.length===1&&$('.cheer canvas')&&$('.prize[open]')&&d.querySelectorAll('.loot svg').length===3,'icons')
-     check([...d.querySelectorAll('.loot strong')].every(el=>el.textContent==='+'+(idx%8+1)),'quantities')
-     check(w.P().resources.wood===initialWood+1+idx,'balance')
+     check([...d.querySelectorAll('.loot strong')].every(el=>el.textContent==='+'+(idx%8+1+(idx===7?1:0))),'quantities')
+     check(w.P().resources.wood===initialWood+2+idx,'balance')
      await click('.prize button:last-child')
    }else{
-     check(w.P().resources.wood===initialWood+8*Math.floor(idx/8),'no early credits')
+     check(w.P().resources.wood===initialWood+8*Math.floor(idx/8)+(idx>=8?1:0),'no early credits')
      check($('.tick')&&!d.body.innerText.includes(q.source)&&!d.body.innerText.includes('獲得三種'),'compact')
      if(idx===0){await click('details summary');check(d.body.innerText.includes(q.source),'optional source')}
      await click('[onclick="next()"]')
@@ -149,8 +149,33 @@ async function run(){
  await boot();d=frame.contentDocument
  check(w.P().history.length===73&&w.usingBook(),'new reload')
  events=w.canonical(w.P().history)
- log('PASS eight batches of +8, short batch +2, icons, optional explanation, 66 textbook answers, 20 skills, hints, daily substitution, report, reload')
+ log('PASS eight batches with one correction bonus, short batch +2, icons, optional explanation, 66 textbook answers, 20 skills, hints, daily substitution, report, reload')
  w.go('world')
+ await size(390,844)
+ const untilPose=async pose=>{
+  for(let n=0;n<260;n++){if($('.dog')?.dataset.pose===pose)return;await wait()}
+  throw Error('missing '+pose+' got '+$('.dog')?.dataset.pose)
+ }
+ w.go('world');await click('.goShop')
+ await click('[data-good="pool"]')
+ for(let i=0;i<80&&!$('.board.building');i++)await wait()
+ check($('.board.building'),'pool placement')
+ w.pick('5,4');await click('.controls .primary')
+ await untilPose('swim');fits('swim')
+ await click('.goShop');await use('mat','nap');await click('[data-good="mat"] + .dock')
+ w.pick('3,5');await click('.controls .primary')
+ await untilPose('sleep');fits('bed')
+ await boot();d=frame.contentDocument
+ check(w.P().land['3,5']==='mat'&&w.P().land['5,4']==='pool','yard reload')
+ await click('.goShop');await click('[data-good="fetch"]')
+ for(let n=0;n<60&&!$('.landing');n++)await wait()
+ check($('.landing'),'pick throw')
+ await click('.landing')
+ if(!w.matchMedia('(prefers-reduced-motion: reduce)').matches){await untilPose('carry')}
+ await untilPose('ball')
+ check(!$('.thrown')&&w.canonical(w.P().history)===events,'return without history')
+ log('PASS placement, swim, nap, reload, chase and return')
+ await size(320,810)
  const land=w.P().land, keys=Array.from({length:49},(_,i)=>(i%7)+','+Math.floor(i/7))
  const models=['house','pond','tree','lantern','museum','flower','bridge','path']
  for(const count of [0,24,49]){

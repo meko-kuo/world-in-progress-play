@@ -2,7 +2,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 function game(file,old=false){
  let code=fs.readFileSync(file,'utf8').split('<script>').at(-1).split('</script>')[0].replace(/boot\(\);\s*$/,'')
- if(!old||file==='prev4')code=fs.readFileSync('assets/studio.js','utf8')+'\n'+code
+ if(!old||file==='base41')code=fs.readFileSync(old?'studio41':'assets/studio.js','utf8')+'\n'+code
  return Function('assert','old',`
  const document={body:{},querySelector:()=>null,querySelectorAll:()=>[],getElementById:()=>({insertAdjacentHTML(){},style:{}})},window={scrollTo(){}},localStorage={setItem(){},getItem(){}},confirm=()=>true
  ${code}
@@ -68,7 +68,7 @@ function game(file,old=false){
  P().land={};P().inventory.path=49
  for(let p of plots){beginPlacement('path');pick(p.key);confirmPlot();await idle();assert.equal(P().land[p.key],'path')}
  assert.equal(Object.keys(P().land).length,49)
- for(let k of Object.keys(catalog)){P().resources={wood:9,clay:9,idea:9};await craft(k);assert.equal(revealModel,k)}
+ for(let k of Object.keys(catalog).filter(k=>!facility(k))){P().resources={wood:9,clay:9,idea:9};await craft(k);assert.equal(revealModel,k)}
  console.log('PASS craft x8, cost, occupied, confirm, move, return, 49/49, panel isolation')
  state=initial()
  for(let p of Object.values(state.profiles)){p.learnerId=uuid();p.createdAt=new Date().toISOString()}
@@ -97,6 +97,32 @@ function game(file,old=false){
  console.log('PASS pup milestones, daily cap, demo excluded, garden, routes, full map, backup and isolation')
  }
  const empty=structuredClone(state)
+ {
+ const original=structuredClone(state)
+ state=structuredClone(empty)
+ const a=activeQ('daily').filter(q=>q.type==='choice')[0]
+ const t=Date.parse('2026-12-20T00:00:00+08:00')
+ const trial=(q,sessionId,ago,correct=true,hints=0)=>({sessionId,key:q.key,skillIds:q.skillIds,mode:'daily',status:'verified',time:new Date(t-ago*studyDay).toISOString(),correct,hints})
+ const round={sessionId:'today',mode:'daily',dailySet:true,items:[a]}
+ const sample=fresh()
+ sample.history=[trial(a,'old',4),trial(a,'today',0)]
+ assert.equal(roundBonus(sample,{...round,mode:'exam'},t).extra,0)
+ assert.equal(roundBonus(sample,round,t).extra,2);assert.equal(sample.bonus.stars,1)
+ assert.equal(roundBonus(sample,round,t).extra,0);assert.equal(sample.bonus.stars,1)
+ sample.history=[trial(a,'old',1,false),trial(a,'today',0)]
+ assert.equal(roundBonus(sample,round,t).extra,1);assert.equal(roundBonus(sample,round,t).extra,0)
+ assert.equal(roundBonus(sample,round,t+studyDay).extra,3)
+ const unit=activeQ('daily').filter(q=>q.unit===4)
+ for(const id of new Set(unit.map(q=>q.skillIds[0]))){
+  const [a,b]=unit.filter(q=>q.skillIds[0]===id)
+  P().history.push(trial(a,'first',4),trial(b,'again',2),trial(a,'today',0))
+ }
+ roundBonus(P(),{...round,items:[unit[0]]},t)
+ assert.deepEqual(P().bonus.units,[4])
+ state=original
+ console.log('PASS daily, correction, memory star, day cap, unit stable reward, exam exclusion')
+ }
+
  {
  const previous=state
  state=structuredClone(empty)
@@ -145,7 +171,7 @@ function game(file,old=false){
  await profile('玩家二');assert(progressBySkill().every(g=>!g.last))
  state=empty;await persist(state)
  for(let i=0;i<66;i++){await answer(i+6);assert(feedback.ok&&feedback.reward);assert(learn().includes('class="loot"'))}
- assert.equal(P().history.length,66);assert.equal(P().resources.wood,71)
+ assert.equal(P().history.length,66);assert.equal(P().resources.wood,73)
  assert(records().includes('20 / 20'));assert(parent().includes('四上社會'))
  const bundle=await backup();await restore(bundle,'full');assert.equal(P().history.length,66)
  console.log('PASS 66 question keys/feedback, 20 skills, unit limits, adaptive substitution, mastery evidence, player isolation, backup roundtrip')
@@ -193,11 +219,34 @@ function game(file,old=false){
  const funds=P().resources.wood;P().resources.wood=0
  assert(!await redeem('mat'));assert.equal(P().resources.clay,4)
  P().resources.wood=funds;await profile('玩家一')
- delete P().pup.goods;await save();await restore(gearBackup,'learning')
+ delete P().pup.goods;delete P().inventory.mat;assert(await save());await restore(gearBackup,'learning')
  assert(!hasGood('disc'));await restore(gearBackup,'game')
  assert(hasGood('feed')&&hasGood('mat')&&hasGood('disc'))
  assert.throws(()=>checkPet({...P().pup,goods:['fake']}))
  console.log('PASS pet shop costs, rollback, double click, ownership, funds, backup, records')
+ await profile('玩家一')
+ assert(await redeem('pool'));assert(await redeem('fetch'));assert(!await redeem('glow'))
+ ledger(P()).stars=1;assert(await redeem('glow'));assert.equal(P().bonus.stars,0)
+ for(const id of ['mat','pool']){
+  go('world');yardPlace(id);pick('2,2');assert(!pending);pick('0,0');confirmPlot();await idle()
+  assert.equal(P().land['0,0'],id);assert.equal(yardStock()[id],0)
+  moveFrom='0,0';pick('6,6');confirmPlot();await idle();assert.equal(P().land['6,6'],id)
+  putback();await idle();assert.equal(yardStock()[id],1)
+  assert(!await redeem(id))
+ }
+ const full=await backup();await restore(full,'full');assert(hasGood('glow')&&hasGood('fetch'))
+ assert.equal(yardStock().pool,1)
+ const badYard=structuredClone(state);badYard.profiles.玩家一.land['1,1']='pool'
+ assert.throws(()=>validate(badYard))
+ start('daily')
+ for(const q of quiz.items){
+  if(q.type==='choice')quiz.choice=q.answer
+  else if(q.type==='order')quiz.seq=[...q.answer]
+  else quiz.mapping={...q.answer}
+  await check();if(!quiz.settled)next()
+ }
+ assert(quiz.notes.includes('每日完成 +2'))
+ console.log('PASS both facilities, move, return, duplicate rejection, star redemption, daily end to end')
  }
  `)(assert,old)
 }
