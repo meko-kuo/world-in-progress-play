@@ -74,7 +74,7 @@ async function run(){
  await click('[onclick="useBook()"]')
  check(w.usingBook()&&w.activeQ('exam').length===66,'pack');fits('menu')
  await click('[onclick*="daily"]')
- const pool=w.allQ().filter(q=>q.status==='verified')
+ const initialWood=w.P().resources.wood;const pool=w.allQ().filter(q=>q.status==='verified')
  const first=pool.find(q=>d.body.innerText.includes(q.prompt))
  check(first,'daily');fits('daily')
  const target=pool.find(q=>q.type==='choice'&&q.unit===4)
@@ -99,10 +99,10 @@ async function run(){
    if(idx%8===7||idx===65){
      check($('.prize[open]')&&d.querySelectorAll('.loot svg').length===3,'icons')
      check([...d.querySelectorAll('.loot strong')].every(el=>el.textContent==='+'+(idx%8+1)),'quantities')
-     check(w.P().resources.wood===12+idx,'balance')
+     check(w.P().resources.wood===initialWood+1+idx,'balance')
      await click('.prize button:last-child')
    }else{
-     check(w.P().resources.wood===11+8*Math.floor(idx/8),'no early credits')
+     check(w.P().resources.wood===initialWood+8*Math.floor(idx/8),'no early credits')
      check($('.tick')&&!d.body.innerText.includes(q.source)&&!d.body.innerText.includes('獲得三種'),'compact')
      if(idx===0){await click('details summary');check(d.body.innerText.includes(q.source),'optional source')}
      await click('[onclick="next()"]')
