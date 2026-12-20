@@ -98,7 +98,7 @@ async function run(){
  check(w.P().land['0,0']==='house','place')
  hit($('.plot'));await click('[onclick*="moveFrom=clicked"]');hit([...d.querySelectorAll('.plot')].at(-1));await click('.controls .primary')
  await wait();await click('[onclick="putback()"]')
- await click('#nav button:nth-child(3)');await click('dialog .backpack button');hit($('.plot'));await click('.controls .primary')
+ await click('#nav button:nth-child(3)');await click('dialog h3 + .row button');hit($('.plot'));await click('.controls .primary')
  const before=w.canonical(w.split({profiles:{test:w.P()}}).games)
  let events=w.canonical(w.P().history)
  await boot();d=frame.contentDocument
