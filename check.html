@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>Learning preview · browser regression</title>
 <style>body{margin:0}iframe{border:0;display:block}pre{white-space:pre-wrap}</style>
-<pre id="output">Beta.5.1 · browser regression</pre><iframe title="測試畫面"></iframe>
+<pre id="output">V0.3 · browser regression</pre><iframe title="測試畫面"></iframe>
 <script>
 const log=t=>document.querySelector('pre').textContent+='\n'+t
 const frame=document.querySelector('iframe')
@@ -9,8 +9,8 @@ const check=(ok,msg)=>{if(!ok)throw Error(msg)}
 const id='qa-'+crypto.randomUUID()
 async function run(){
  const src=await (await fetch('./index.html?build=5',{cache:'no-store'})).text()
- check(src.includes("indexedDB.open('world-in-progress-v02-learning-preview5'"),'preview key')
- const test=src.replaceAll('world-in-progress-v02-learning-preview5',id).replaceAll('world-v02-learning-preview5-export',id)
+ check(src.includes("indexedDB.open('world-in-progress-v02-learning-preview30'"),'preview key')
+ const test=src.replaceAll('world-in-progress-v02-learning-preview30',id).replaceAll('world-v02-learning-preview30-export',id)
  const size=async(w,h)=>{frame.width=w;frame.height=h;await wait()}
  const boot=async()=>{
  frame.srcdoc=test
@@ -107,7 +107,7 @@ async function run(){
  await size(390,844)
  await size(320,810);w.go('learn')
  await click('[onclick="useBook()"]')
- check(w.usingBook()&&w.activeQ('exam').length===66,'pack');fits('menu')
+ check(w.usingBook()&&w.activeQ('exam').length===186,'pack');fits('menu')
  await click('[onclick*="daily"]')
  const initialWood=w.P().resources.wood;const pool=w.allQ().filter(q=>q.status==='verified')
  const first=pool.find(q=>d.body.innerText.includes(q.prompt))
@@ -131,7 +131,7 @@ async function run(){
    await click('[onclick="check()"]')
    for(let i=0;i<60&&!$('.good,.prize');i++)await wait()
    fits('response '+q.key)
-   if(idx%8===7||idx===65){
+   if(idx%8===7||idx===185){
      check(w.P().pup.days.length===1&&$('.cheer canvas')&&$('.prize[open]')&&d.querySelectorAll('.loot svg').length===3,'icons')
      check([...d.querySelectorAll('.loot strong')].every(el=>el.textContent==='+'+(idx%8+1+(idx===7?1:0))),'quantities')
      check(w.P().resources.wood===initialWood+2+idx,'balance')
@@ -147,9 +147,14 @@ async function run(){
  log('PASS flying disc')
  w.go('records');check(d.body.innerText.includes('20 / 20'),'coverage');fits('records')
  await boot();d=frame.contentDocument
- check(w.P().history.length===73&&w.usingBook(),'new reload')
+ check(w.P().history.length===193&&w.usingBook(),'new reload')
  events=w.canonical(w.P().history)
- log('PASS eight batches with one correction bonus, short batch +2, icons, optional explanation, 66 textbook answers, 20 skills, hints, daily substitution, report, reload')
+ await click('#玩家二');w.go('learn');check(!w.activeQ('daily').length&&!d.body.innerText.includes('四上社會'),'foreign pack')
+ w.go('parent');check(!d.body.innerText.includes('載入四上社會'),'grade menu');fits('grade five')
+ await click('#玩家一');w.go('records');await click('.atlas summary');fits('knowledge map')
+ check(w.usingBook()&&w.activeQ('exam').length===186&&d.querySelectorAll('.atlas details').length===40,'switch back')
+ log('PASS player grade isolation and 40 skill map')
+ log('PASS 23 batches with one correction bonus, short batch +2, icons, optional explanation, 186 textbook answers, 20 skills, hints, daily substitution, report, reload')
  w.go('world')
  await size(390,844)
  const untilPose=async pose=>{frame.scrollIntoView({block:'center'});

@@ -2,7 +2,8 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 function game(file,old=false){
  let code=fs.readFileSync(file,'utf8').split('<script>').at(-1).split('</script>')[0].replace(/boot\(\);\s*$/,'')
- if(!old||file==='base41')code=fs.readFileSync(old?'studio41':'assets/studio.js','utf8')+'\n'+code
+ if(!old)code=fs.readFileSync('lessons.js','utf8')+'\n'+code
+ if(!old||['base41','base51'].includes(file))code=fs.readFileSync(file==='base41'?'studio41':'assets/studio.js','utf8')+'\n'+code
  return Function('assert','old',`
  const document={body:{},querySelector:()=>null,querySelectorAll:()=>[],getElementById:()=>({insertAdjacentHTML(){},style:{}})},window={scrollTo(){}},localStorage={setItem(){},getItem(){}},confirm=()=>true
  ${code}
@@ -25,6 +26,27 @@ function game(file,old=false){
  return backup()
  }
  const baseline=structuredClone(state)
+ await useBook(4);const sample=activeQ('daily')[0]
+ state.disabled.push(sample.key);await save()
+ await profile('玩家二');assert.equal(gradeNow(),5)
+ assert.equal(activeQ('daily').length,0);assert(!learn().includes('四上社會'))
+ await useBook();choosePack(0);start('daily',[sample]);assert(!quiz)
+ assert(!state.disabled.includes(sample.key))
+ const mock={...structuredClone(demo),id:'testg5',title:'測試五',grade:5,questions:[{...demo.questions[0],prompt:'隔離測試',unit:1,status:'verified',source:'測試頁',skillIds:['g5']}]}
+ state.packs.push(mock);choosePack(state.packs.length-1);await idle()
+ assert.equal(activeQ('daily').length,1);start('daily');assert.equal(quiz.items[0].pack,'testg5')
+ quiz.choice=quiz.items[0].answer;await check();assert.equal(P().history.length,1)
+ const courseSnap=await backup();await profile('玩家一')
+ assert.equal(gradeNow(),4);assert(state.disabled.includes(sample.key))
+ assert(activeQ('daily').every(q=>q.pack===book.id&&q.unit===4))
+ assert.equal(P().history.length,0)
+ await restore(courseSnap,'full');await profile('玩家二')
+ assert.equal(activeQ('daily')[0].pack,'testg5');assert.equal(P().history.length,1)
+ await changeGrade(4);assert.equal(gradeNow(),4);await changeGrade(5)
+ assert.equal(currentPack().id,'testg5')
+ state=structuredClone(baseline);await persist(state);go('world')
+ console.log('PASS grade routing, empty grade, foreign pack guard, separate ranges and disable lists, grade switch, backup')
+ 
  assert(await restore(fixture,'full'));assert.equal(P().history.length,1);assert.equal(P().inventory.path,1)
  await profile('玩家一');assert.equal(P().history[0].eventId,fixture.payload.events[0].eventId)
  await restore(fixture,'full');assert.equal(P().history.length,1);assert.equal(state.profiles.玩家二.reports.length,1)
@@ -72,7 +94,7 @@ function game(file,old=false){
  console.log('PASS craft x8, cost, occupied, confirm, move, return, 49/49, panel isolation')
  state=initial()
  for(let p of Object.values(state.profiles)){p.learnerId=uuid();p.createdAt=new Date().toISOString()}
- await persist(state);await useBook();assert.equal(activeQ('exam').length,66)
+ await persist(state);await useBook();assert.equal(activeQ('exam').length,186)
  {
  const player=fresh(),q=activeQ('daily')[0],at=Date.parse('2026-12-20T15:58:00Z')
  pupDay(player,[demo.questions[0]],at);assert(!player.pup)
@@ -155,7 +177,7 @@ function game(file,old=false){
 
  const points=new Set(book.questions.map(q=>q.skillIds[0]))
  assert.equal(points.size,20)
- assert.equal(new Set(book.questions.map(q=>q.prompt)).size,66)
+ assert.equal(new Set(book.questions.map(q=>q.prompt)).size,186)
  for(let unit of [4,5,6]){
  await useBook(unit);start('daily');assert(quiz.items.every(q=>q.unit===unit))
  assert.equal(new Set(quiz.items.map(q=>q.skillIds[0])).size,quiz.items.length)
@@ -170,11 +192,11 @@ function game(file,old=false){
  await answer(7,false);assert.equal(progressBySkill()[0].level,'待加強')
  await profile('玩家二');assert(progressBySkill().every(g=>!g.last))
  state=empty;await persist(state)
- for(let i=0;i<66;i++){await answer(i+6);assert(feedback.ok&&feedback.reward);assert(learn().includes('class="loot"'))}
- assert.equal(P().history.length,66);assert.equal(P().resources.wood,73)
+ for(let i=0;i<186;i++){await answer(i+6);assert(feedback.ok&&feedback.reward);assert(learn().includes('class="loot"'))}
+ assert.equal(P().history.length,186);assert.equal(P().resources.wood,193)
  assert(records().includes('20 / 20'));assert(parent().includes('四上社會'))
- const bundle=await backup();await restore(bundle,'full');assert.equal(P().history.length,66)
- console.log('PASS 66 question keys/feedback, 20 skills, unit limits, adaptive substitution, mastery evidence, player isolation, backup roundtrip')
+ const bundle=await backup();await restore(bundle,'full');assert.equal(P().history.length,186)
+ console.log('PASS 186 question keys/feedback, 20 skills, unit limits, adaptive substitution, mastery evidence, player isolation, backup roundtrip')
  state=initial()
  for(let p of Object.values(state.profiles)){p.learnerId=uuid();p.createdAt=new Date().toISOString()}
  await persist(state);await useBook();go('learn')
