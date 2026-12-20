@@ -2,7 +2,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 function game(file,old=false){
  let code=fs.readFileSync(file,'utf8').split('<script>').at(-1).split('</script>')[0].replace(/boot\(\);\s*$/,'')
- if(!old)code=fs.readFileSync('lessons.js','utf8')+'\n'+code
+ if(!old)code=fs.readFileSync('grade5.js','utf8')+'\n'+fs.readFileSync('lessons.js','utf8')+'\n'+code
  if(!old||['base41','base51'].includes(file))code=fs.readFileSync(file==='base41'?'studio41':'assets/studio.js','utf8')+'\n'+code
  return Function('assert','old',`
  const document={body:{},querySelector:()=>null,querySelectorAll:()=>[],getElementById:()=>({insertAdjacentHTML(){},style:{}})},window={scrollTo(){}},localStorage={setItem(){},getItem(){}},confirm=()=>true
@@ -30,7 +30,21 @@ function game(file,old=false){
  state.disabled.push(sample.key);await save()
  await profile('玩家二');assert.equal(gradeNow(),5)
  assert.equal(activeQ('daily').length,0);assert(!learn().includes('四上社會'))
- await useBook();choosePack(0);start('daily',[sample]);assert(!quiz)
+ assert(learn().includes('開始五上社會'));await useBook();choosePack(0);
+ assert.equal(activeQ('daily').length,64);assert.equal(progressBySkill().length,16);assert(studyReport().includes('五上社會'))
+ for(const u of [0,3,4]){
+ await useBook(u);const pool=activeQ('daily');assert(pool.every(q=>q.pack===fifth.id&&(!u||q.unit===u)))
+ assert.equal(dailyBook(pool).length,8)
+ for(const k of ['read','chart']){specialPractice(k);assert.equal(quiz.items.length,2);assert(quiz.items.every(q=>visual(q)));quiz=null}
+ }
+ await useBook();const before5=structuredClone(state)
+ for(const item of activeQ('daily')){
+ start('daily',[item]);learn();if(item.type==='choice')quiz.choice=item.answer;else if(item.type==='order')quiz.seq=item.answer.slice();else quiz.mapping={...item.answer}
+ await check();assert(P().history.at(-1).correct);quiz=feedback=null
+ }
+ assert.equal(P().history.length,64);assert(studyReport().includes('16 / 16'))
+ state=before5;await persist(state);console.log('PASS 64 grade five answers, report, ranges, reading and charts')
+ start('daily',[sample]);assert(!quiz)
  assert(!state.disabled.includes(sample.key))
  const mock={...structuredClone(demo),id:'testg5',title:'測試五',grade:5,questions:[{...demo.questions[0],prompt:'隔離測試',unit:1,status:'verified',source:'測試頁',skillIds:['g5']}]}
  state.packs.push(mock);choosePack(state.packs.length-1);await idle()
@@ -43,7 +57,7 @@ function game(file,old=false){
  await restore(courseSnap,'full');await profile('玩家二')
  assert.equal(activeQ('daily')[0].pack,'testg5');assert.equal(P().history.length,1)
  await changeGrade(4);assert.equal(gradeNow(),4);await changeGrade(5)
- assert.equal(currentPack().id,'testg5')
+ assert.equal(currentPack().id,fifth.id)
  state=structuredClone(baseline);await persist(state);go('world')
  console.log('PASS grade routing, empty grade, foreign pack guard, separate ranges and disable lists, grade switch, backup')
  
