@@ -31,19 +31,45 @@ function game(file,old=false){
  await profile('玩家二');assert.equal(gradeNow(),5)
  assert.equal(activeQ('daily').length,0);assert(!learn().includes('四上社會'))
  assert(learn().includes('開始五上社會'));await useBook();choosePack(0);
- assert.equal(activeQ('daily').length,64);assert.equal(progressBySkill().length,16);assert(studyReport().includes('五上社會'))
- for(const u of [0,3,4]){
+ assert.equal(activeQ('daily').length,128);assert.equal(progressBySkill().length,36);assert(studyReport().includes('五上社會'))
+ for(const u of [0,3,4,5]){
  await useBook(u);const pool=activeQ('daily');assert(pool.every(q=>q.pack===fifth.id&&(!u||q.unit===u)))
  assert.equal(dailyBook(pool).length,8)
  for(const k of ['read','chart']){specialPractice(k);assert.equal(quiz.items.length,2);assert(quiz.items.every(q=>visual(q)));quiz=null}
  }
  await useBook();const before5=structuredClone(state)
+ await useBook()
+ for(const units of [[3,4],[4],[3]]){
+ const legacy=structuredClone(state)
+ legacy.packs.find(p=>p.id===fifth.id).questions.length=64
+ legacy.packs.find(p=>p.id===fifth.id).title='五上社會｜開港通商與地形利用'
+ legacy.settings.units=units
+ const parts=split(legacy)
+ const up=join(parts.meta,parts.games,parts.events)
+ assert.equal(up.packs.find(p=>p.id===fifth.id).questions.length,128)
+ assert.deepEqual(up.settings.units,units.length===2?[3,4,5]:units)
+ const normal=split(state);assert.deepEqual(up.profiles,join(normal.meta,normal.games,normal.events).profiles)
+ }
+ console.log('PASS 64 to 128 upgrade, all and single range preservation')
+ const firstIndex=allQ().findIndex(q=>q.pack===fifth.id)
+ await answer(firstIndex,false)
+ assert.equal(activeQ('wrong').length,1)
+ assert(studyReport().includes('上次錯選'))
+ const snap5=await backup()
+ await profile('玩家一')
+ assert(!activeQ('wrong').length);assert(!studyReport().includes('上次錯選'))
+ await restore(snap5,'full');await profile('玩家二')
+ assert.equal(activeQ('wrong').length,1)
+ assert.equal(dailyBook(activeQ('daily'))[0].skillIds[0],fifth.questions[0].skillIds[0])
+ assert.notEqual(dailyBook(activeQ('daily'))[0].id,fifth.questions[0].id)
+ state=structuredClone(before5);await persist(state)
+ console.log('PASS cross-grade wrong answer isolation, adaptive substitution, backup')
  for(const item of activeQ('daily')){
  start('daily',[item]);learn();if(item.type==='choice')quiz.choice=item.answer;else if(item.type==='order')quiz.seq=item.answer.slice();else quiz.mapping={...item.answer}
  await check();assert(P().history.at(-1).correct);quiz=feedback=null
  }
- assert.equal(P().history.length,64);assert(studyReport().includes('16 / 16'))
- state=before5;await persist(state);console.log('PASS 64 grade five answers, report, ranges, reading and charts')
+ assert.equal(P().history.length,128);assert(studyReport().includes('36 / 36'))
+ state=before5;await persist(state);console.log('PASS 128 grade five answers, report, ranges, reading and charts')
  start('daily',[sample]);assert(!quiz)
  assert(!state.disabled.includes(sample.key))
  const mock={...structuredClone(demo),id:'testg5',title:'測試五',grade:5,questions:[{...demo.questions[0],prompt:'隔離測試',unit:1,status:'verified',source:'測試頁',skillIds:['g5']}]}
