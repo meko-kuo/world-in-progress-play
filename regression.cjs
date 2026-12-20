@@ -31,7 +31,7 @@ function game(file,old=false){
  await profile('玩家二');assert.equal(gradeNow(),5)
  assert.equal(activeQ('daily').length,0);assert(!learn().includes('四上社會'))
  assert(learn().includes('開始五上社會'));await useBook();choosePack(0);
- assert.equal(activeQ('daily').length,256);assert.equal(progressBySkill().length,59);assert(studyReport().includes('五上社會'))
+ assert.equal(activeQ('daily').length,288);assert.equal(progressBySkill().length,61);assert(studyReport().includes('五上社會'))
  for(const u of [0,3,4,5]){
  await useBook(u);const pool=activeQ('daily');assert(pool.every(q=>q.pack===fifth.id&&(!u||q.unit===u)))
  assert.equal(dailyBook(pool).length,8)
@@ -79,8 +79,8 @@ function game(file,old=false){
  start('daily',[item]);learn();if(item.type==='choice')quiz.choice=item.answer;else if(item.type==='order')quiz.seq=item.answer.slice();else quiz.mapping={...item.answer}
  await check();assert(P().history.at(-1).correct);quiz=feedback=null
  }
- assert.equal(P().history.length,256);assert(studyReport().includes('59 / 59'))
- state=before5;await persist(state);console.log('PASS 256 grade five answers, report, ranges, reading and charts')
+ assert.equal(P().history.length,288);assert(studyReport().includes('61 / 61'))
+ state=before5;await persist(state);console.log('PASS 288 grade five answers, report, ranges, reading and charts')
  start('daily',[sample]);assert(!quiz)
  assert(!state.disabled.includes(sample.key))
  const mock={...structuredClone(demo),id:'testg5',title:'測試五',grade:5,questions:[{...demo.questions[0],prompt:'隔離測試',unit:1,status:'verified',source:'測試頁',skillIds:['g5']}]}
