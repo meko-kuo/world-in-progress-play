@@ -56,22 +56,16 @@ function world(){
  const bag=stock.map(([k,n])=>`<button onclick="beginPlacement('${k}')">${catalog[k].name} ×${n}</button>`).join('')
  return `<div class="studio"><section class="scene">
  ${resources}${board()}
- <div class="controls">${building?`
+ ${building||item?'<div class="controls">':''}${building?`
  <b>${pending?'確認位置':'點選空地'} · ${catalog[building].name}</b>
  <button onclick="selected=moveFrom=pending=null;render()">取消</button>
  <button class="primary" ${pending?'':'disabled'} onclick="confirmPlot()">放這裡</button>`
  :item?`${thumb(item)}<b>${catalog[item].name}</b><button onclick="moveFrom=clicked;render()">移動模型</button>${facility(item)?`<button onclick="yardPlay('${item}')">${item==='pool'?'玩水':'睡覺'}</button>`:''}<button onclick="putback()">收回背包</button><button aria-label="取消選取" onclick="clicked=null;render()">×</button>`
- :`<b>${state.active} 的小小世界　${Object.keys(p.land).length} / 49</b>`}</div></section>
- <aside class="panel bench">
- <h2>模型工坊</h2>
- <div class="samples">${['house','museum','bridge'].map(thumb).join('')}</div>
- <button onclick="go('workshop')">查看 8 款配方</button>
- <button class="primary" onclick="go('learn')">複習拿材料 →</button>
- ${bag?'<h3>背包</h3><div class="row">'+bag+'</div>':''}
- </aside></div>
+ :''}${building||item?'</div>':''}</section>
+ </div>
  ${workshopOpen||revealModel?`<dialog aria-label="模型工坊" oncancel="workshopOpen=false;revealModel=null;render()">
  ${revealModel?`<div class="celebrate"><h2>新模型完成！</h2>${thumb(revealModel)}<p>${catalog[revealModel].name}</p><button class="primary" onclick="beginPlacement(revealModel)">開始放置</button></div>`:
- `<div class="lid"><div class="row between"><h2>模型工坊</h2><button onclick="go('world')">回地圖</button></div>${resources}</div>
+ `<div class="lid"><div class="row between"><h2>模型工坊</h2><button onclick="go('world')">回地圖</button></div><small>地圖已用 ${Object.keys(p.land).length} / 49 格</small><br>${resources}</div>
  ${bag?'<h3>背包</h3><div class="row">'+bag+'</div>':''}
  ${Object.entries(catalog).filter(([k])=>!facility(k)).map(([k,v])=>`<div class="item">${thumb(k)}<div class="grow"><b>${v.name}</b><br><small>${Object.entries(v.cost).map(([r,n])=>types[r]+' '+n).join(' · ')}</small></div><button ${Object.entries(v.cost).every(([r,n])=>p.resources[r]>=n)?'':'disabled'} onclick="craft('${k}')">製造</button></div>`).join('')}`}</dialog>`:''}`
 }

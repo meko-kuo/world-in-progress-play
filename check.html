@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>Learning preview · browser regression</title>
 <style>body{margin:0}iframe{border:0;display:block}pre{white-space:pre-wrap}</style>
-<pre id="output">Beta.5 · browser regression</pre><iframe title="測試畫面"></iframe>
+<pre id="output">Beta.5.1 · browser regression</pre><iframe title="測試畫面"></iframe>
 <script>
 const log=t=>document.querySelector('pre').textContent+='\n'+t
 const frame=document.querySelector('iframe')
@@ -38,7 +38,7 @@ async function run(){
  await boot();d=frame.contentDocument
  check($('.meet').innerText.includes('奶茶'),'dog reload')
  await click('#玩家二');check(!$('.meet').innerText.includes('奶茶'),'dog isolation')
- await click('.goShop');fits('shop 320')
+ await click('.meet');await click('.switchP');fits('shop 320')
  const use=async(key,pose)=>{
   await click('[data-good="'+key+'"]')
   for(let i=0;i<80&&(!w.P().pup.goods.includes(key)||!$('.pupMsg')?.innerText.includes('已兌換'));i++)await wait()
@@ -48,7 +48,7 @@ async function run(){
  await use('feed','eat');await use('mat','nap')
  check($('[data-good="disc"]').disabled,'short on materials')
  await click('.closeP');await boot();d=frame.contentDocument
- await click('.goShop');check($('[data-good="feed"]').innerText==='餵一碗','shop reload')
+ await click('.meet');await click('.switchP');check($('[data-good="feed"]').innerText==='餵一碗','shop reload')
  await click('[data-good="feed"]');check(w.P().resources.idea===2,'no second charge')
  await click('.closeP')
  log('PASS shop 320, feed, bed, insufficient funds, reuse after reload')
@@ -98,7 +98,7 @@ async function run(){
  check(w.P().land['0,0']==='house','place')
  hit($('.plot'));await click('[onclick*="moveFrom=clicked"]');hit([...d.querySelectorAll('.plot')].at(-1));await click('.controls .primary')
  await wait();await click('[onclick="putback()"]')
- await click('.bench .row button');hit($('.plot'));await click('.controls .primary')
+ await click('#nav button:nth-child(3)');await click('dialog .backpack button');hit($('.plot'));await click('.controls .primary')
  const before=w.canonical(w.split({profiles:{test:w.P()}}).games)
  let events=w.canonical(w.P().history)
  await boot();d=frame.contentDocument
@@ -143,7 +143,7 @@ async function run(){
      await click('[onclick="next()"]')
    }
  }
- w.go('world');await click('.goShop');await use('disc','catch');await click('.closeP')
+ w.go('world');await click('.meet');await click('.switchP');await use('disc','catch');await click('.closeP')
  log('PASS flying disc')
  w.go('records');check(d.body.innerText.includes('20 / 20'),'coverage');fits('records')
  await boot();d=frame.contentDocument
@@ -156,18 +156,18 @@ async function run(){
   for(let n=0;n<540;n++){if($('.dog')?.dataset.pose===pose)return;await wait()}
   throw Error('missing '+pose+' got '+$('.dog')?.dataset.pose)
  }
- w.go('world');await click('.goShop')
+ w.go('world');await click('.meet');await click('.switchP')
  await click('[data-good="pool"]')
  for(let i=0;i<80&&!$('.board.building');i++)await wait()
  check($('.board.building'),'pool placement')
  w.pick('5,4');await click('.controls .primary')
  await untilPose('swim');fits('swim')
- await click('.goShop');await use('mat','nap');await click('[data-good="mat"] + .dock')
+ await click('[aria-label="取消選取"]');await click('.meet');await click('.switchP');await use('mat','nap');await click('[data-good="mat"] + .dock')
  w.pick('3,5');await click('.controls .primary')
  await untilPose('sleep');fits('bed')
  await boot();d=frame.contentDocument
  check(w.P().land['3,5']==='mat'&&w.P().land['5,4']==='pool','yard reload')
- await click('.goShop');await click('[data-good="fetch"]')
+ await click('.meet');await click('.switchP');await click('[data-good="fetch"]')
  for(let n=0;n<60&&!$('.landing');n++)await wait()
  check($('.landing'),'pick throw')
  await click('.landing')
@@ -175,6 +175,14 @@ async function run(){
  await untilPose('ball')
  check(!$('.thrown')&&w.canonical(w.P().history)===events,'return without history')
  log('PASS placement, swim, nap, reload, chase and return')
+ for(const width of [320,375,390,430,768,1024]){
+  await size(width,810);fits('compact '+width)
+  check(!$('.bench,.controls,.goShop,.yard')&&$('.dogbar').children.length===3&&$('.dogbar').offsetHeight<65,'single row '+width)
+ }
+ await click('.toss');check($('.landing'),'quick fetch');await click('.cancelAim')
+ w.pick('5,4');check(!$('.dogbar')&&$('.controls').innerText.includes('玩水'),'pool context')
+ w.pick('3,5');check($('.controls').innerText.includes('睡覺'),'bed context')
+ w.go('world');log('PASS compact row, shop, fetch, pool and bed controls')
  await size(320,810)
  const land=w.P().land, keys=Array.from({length:49},(_,i)=>(i%7)+','+Math.floor(i/7))
  const models=['house','pond','tree','lantern','museum','flower','bridge','path']
