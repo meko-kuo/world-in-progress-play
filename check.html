@@ -99,10 +99,10 @@ async function run(){
  hit($('.plot'));await click('[onclick*="moveFrom=clicked"]');hit([...d.querySelectorAll('.plot')].at(-1));await click('.controls .primary')
  await wait();await click('[onclick="putback()"]')
  await click('#nav button:nth-child(3)');await click('dialog h3 + .row button');hit($('.plot'));await click('.controls .primary')
- const before=w.canonical(w.split({profiles:{test:w.P()}}).games)
+ const before=w.canonical(w.split({profiles:{test:w.P()},packs:[]}).games)
  let events=w.canonical(w.P().history)
  await boot();d=frame.contentDocument
- check(w.canonical(w.split({profiles:{test:w.P()}}).games)===before&&w.canonical(w.P().history)===events,'reload')
+ check(w.canonical(w.split({profiles:{test:w.P()},packs:[]}).games)===before&&w.canonical(w.P().history)===events,'reload')
  log('PASS craft, place, move, return, replace, IndexedDB reload')
  await size(390,844)
  await size(320,810);w.go('learn')
