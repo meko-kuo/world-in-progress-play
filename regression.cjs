@@ -25,6 +25,72 @@ function game(file,old=false){
  await answer(0);await profile('玩家二');await answer(1);await craft('path');state.disabled.push(allQ()[4].key);P().reports.push({key:allQ()[4].key,time:new Date().toISOString(),reason:'test'});await save()
  return backup()
  }
+ {
+ const resetForTest=structuredClone(state)
+ for(const who of ['玩家一','玩家二']){
+ await profile(who)
+ for(const u of [0,...bookUnits()]){
+ await useBook(u)
+ const all=activeQ('daily')
+ const freshState=structuredClone(state)
+ for(const kind of kinds)assert.equal(drawSet(all,true).filter(q=>genre(q)===kind).length,5)
+ const keys=new Set()
+ while(keys.size<all.length){
+  const block=drawSet(all,false)
+  assert.equal(block.length,8)
+  for(const q of block){
+   if(keys.size===all.length)break
+   assert(!keys.has(q.key),q.key)
+   keys.add(q.key)
+   P().history.push({key:q.key,sessionId:q.key,mode:'daily',time:new Date().toISOString(),hints:0,status:'verified',correct:keys.size%4!==0})
+  }
+ }
+ assert.equal(missionState(all).seen.size,all.length)
+ state=structuredClone(freshState);await persist(state)
+ console.log('PASS fresh cycle and mock quotas',who,u,keys.size)
+ }
+ await useBook()
+ const all=activeQ('daily')
+ start('exam')
+ for(let i=0;i<20;i++){
+  const q=quiz.items[i]
+  assert(!learn().includes('教材依據'))
+  if(q.type==='choice')quiz.choice=i===0?q.options.find(v=>v!==q.answer):q.answer
+  else if(q.type==='order')quiz.seq=q.answer.slice()
+  else quiz.mapping={...q.answer}
+  await check();await idle()
+  if(i<19){assert.equal(quiz.i,i+1);assert(!feedback);assert(!quiz.settled)}
+ }
+ assert(learn().includes('95 分'));assert(learn().includes('查看錯題'))
+ const missed=quiz.items[0]
+ assert.equal(missionState(all).pending.length,1)
+ quiz=feedback=null
+ start('wrong')
+ assert.equal(quiz.items.length,1)
+ assert.notEqual(quiz.items[0].key,missed.key)
+ const help=quiz.items[0]
+ if(help.type==='choice')quiz.choice=help.answer
+ else if(help.type==='order')quiz.seq=help.answer.slice()
+ else quiz.mapping={...help.answer}
+ await check();await idle()
+ assert(quiz.notes.join().includes('求助任務'))
+ assert.equal(missionItems(all).length,0)
+ assert.equal(missionState(all).pending[0].days.size,1)
+ const past=P().history
+ for(const e of past)e.time=new Date(Date.parse(e.time)-studyDay).toISOString()
+ assert.equal(missionItems(all).length,1)
+ const nextHelp=missionItems(all)[0]
+ past.push({...past.at(-1),key:nextHelp.key,time:new Date().toISOString(),sessionId:'second'})
+ assert.equal(missionState(all).passed.length,1)
+ past.push({...past.at(-1),correct:false,mode:'daily',sessionId:'miss'})
+ past.push({...past.at(-1),correct:true,hints:1})
+ const s=missionState(all)
+ assert.equal(s.pending.length,1);assert.equal(s.pending[0].days.size,0);assert.equal(s.total,23);assert.equal(s.hits,21)
+ assert.equal(missionItems(all).length,0)
+ state=structuredClone(resetForTest);quiz=feedback=null;await persist(state)
+ console.log('PASS delayed exam marks, exam mistakes, alternate form, reward, day lock, mastery, relapse and first try counts',who)
+ }
+ }
  const baseline=structuredClone(state)
  await useBook(4);const sample=activeQ('daily')[0]
  state.disabled.push(sample.key);await save()
@@ -145,7 +211,7 @@ function game(file,old=false){
  console.log('PASS craft x8, cost, occupied, confirm, move, return, 49/49, panel isolation')
  state=initial()
  for(let p of Object.values(state.profiles)){p.learnerId=uuid();p.createdAt=new Date().toISOString()}
- await persist(state);await useBook();assert.equal(activeQ('exam').length,186)
+ await persist(state);await useBook();assert.equal(activeQ('exam').length,204)
  {
  const player=fresh(),q=activeQ('daily')[0],at=Date.parse('2026-12-20T15:58:00Z')
  pupDay(player,[demo.questions[0]],at);assert(!player.pup)
@@ -228,13 +294,13 @@ function game(file,old=false){
 
  const points=new Set(book.questions.map(q=>q.skillIds[0]))
  assert.equal(points.size,20)
- assert.equal(new Set(book.questions.map(q=>q.prompt)).size,186)
+ assert.equal(new Set(book.questions.map(q=>q.prompt)).size,204)
  for(let unit of [4,5,6]){
  await useBook(unit);start('daily');assert(quiz.items.every(q=>q.unit===unit))
- assert.equal(new Set(quiz.items.map(q=>q.skillIds[0])).size,quiz.items.length)
+ assert.equal(new Set(quiz.items.map(q=>q.key)).size,8)
  }
  await useBook();await answer(7,false);assert.equal(progressBySkill()[0].level,'待加強')
- start('daily');assert.equal(quiz.items[0].skillIds[0],'s4a-01');assert.notEqual(quiz.items[0].key,P().history[0].key)
+ start('daily');assert(!quiz.items.some(q=>q.key===P().history[0].key));assert.notEqual(quiz.items[0].key,P().history[0].key)
  await answer(7);assert.equal(progressBySkill()[0].level,'初步掌握')
  await answer(8);await answer(7);assert.notEqual(progressBySkill()[0].level,'穩定掌握')
  P().history[1].time=new Date(Date.now()-86400000).toISOString()
@@ -243,11 +309,11 @@ function game(file,old=false){
  await answer(7,false);assert.equal(progressBySkill()[0].level,'待加強')
  await profile('玩家二');assert(progressBySkill().every(g=>!g.last))
  state=empty;await persist(state)
- for(let i=0;i<186;i++){await answer(i+6);assert(feedback.ok&&feedback.reward);assert(learn().includes('class="loot"'))}
- assert.equal(P().history.length,186);assert.equal(P().resources.wood,193)
+ for(let i=0;i<204;i++){await answer(i+6);assert(feedback.ok&&feedback.reward);assert(learn().includes('class="loot"'))}
+ assert.equal(P().history.length,204);assert.equal(P().resources.wood,211)
  assert(records().includes('20 / 20'));assert(parent().includes('四上社會'))
- const bundle=await backup();await restore(bundle,'full');assert.equal(P().history.length,186)
- console.log('PASS 186 question keys/feedback, 20 skills, unit limits, adaptive substitution, mastery evidence, player isolation, backup roundtrip')
+ const bundle=await backup();await restore(bundle,'full');assert.equal(P().history.length,204)
+ console.log('PASS 204 question keys/feedback, 20 skills, unit limits, adaptive substitution, mastery evidence, player isolation, backup roundtrip')
  state=initial()
  for(let p of Object.values(state.profiles)){p.learnerId=uuid();p.createdAt=new Date().toISOString()}
  await persist(state);await useBook();go('learn')
