@@ -1,0 +1,227 @@
+<!doctype html><meta charset="utf-8"><title>Learning preview · browser regression</title>
+<style>body{margin:0}iframe{border:0;display:block}pre{white-space:pre-wrap}</style>
+<pre id="output">V0.3 · browser regression</pre><iframe title="測試畫面"></iframe>
+<script>
+const log=t=>document.querySelector('pre').textContent+='\n'+t
+const frame=document.querySelector('iframe')
+const wait=()=>new Promise(r=>setTimeout(r,35))
+const check=(ok,msg)=>{if(!ok)throw Error(msg)}
+const id='qa-'+crypto.randomUUID()
+async function run(){
+ const src=await (await fetch('./index.html?build=5',{cache:'no-store'})).text()
+ check(src.includes("indexedDB.open('world-in-progress-v02-learning-preview30'"),'preview key')
+ const test=src.replaceAll('world-in-progress-v02-learning-preview30',id).replaceAll('world-v02-learning-preview30-export',id)
+ const size=async(w,h)=>{frame.width=w;frame.height=h;await wait()}
+ const boot=async()=>{
+ frame.srcdoc=test
+ await new Promise(r=>frame.onload=r)
+ for(let i=0;i<150;i++){if(frame.contentDocument.querySelector('.board'))return;await wait()}
+ throw Error('boot '+frame.contentDocument.body.innerText.slice(0,180))
+ }
+ await size(390,844);await boot()
+ const w=frame.contentWindow;let d=frame.contentDocument;const $=s=>d.querySelector(s)
+ const click=async s=>{check($(s),'missing '+s);$(s).click();await wait()}
+ const fits=t=>{check(d.documentElement.scrollWidth<=w.innerWidth,'overflow '+t)
+ for(const b of d.querySelectorAll('button,select'))if(b.offsetWidth&&Math.min(b.offsetWidth,b.offsetHeight)<44)throw Error('small '+b.textContent+' '+b.offsetWidth+'x'+b.offsetHeight+' '+t)}
+ const hit=(el)=>{const a=el.getBoundingClientRect();const n=d.elementFromPoint(a.x+a.width/2,a.y+a.height/2);check(n===el,'hit '+el.parentNode.getAttribute('transform')+' '+n?.tagName+' '+n?.className+' '+a.x+' '+a.y);n.dispatchEvent(new w.MouseEvent('click',{bubbles:true}))}
+ await size(320,800);w.go('world')
+ check($('.dog canvas'),'dog mounted');await click('.dog')
+ check($('.dog i').textContent==='♥','pet')
+ await click('.meet');fits('pup dialog')
+ const portrait=$('.portrait canvas'),ctx=portrait.getContext('2d')
+ check(ctx.getImageData(0,0,320,320).data.some(x=>x),'rendered')
+ $('.pupPanel input').value='奶茶';await click('.pupPanel form button')
+ for(let n=0;n<60&&$('.pupPanel h2')?.textContent!=='奶茶';n++)await wait()
+ check($('.pupPanel h2').textContent==='奶茶','rename')
+ await click('.pActions button:nth-child(2)');check($('.portrait i').textContent.includes('z'),'sleep')
+ await click('.closeP')
+ await boot();d=frame.contentDocument
+ check($('.meet').innerText.includes('奶茶'),'dog reload')
+ await click('#玩家二');check(!$('.meet').innerText.includes('奶茶'),'dog isolation')
+ await click('.meet');await click('.switchP');fits('shop 320')
+ const use=async(key,pose)=>{
+  await click('[data-good="'+key+'"]')
+  for(let i=0;i<80&&(!w.P().pup.goods.includes(key)||!$('.pupMsg')?.innerText.includes('已兌換'));i++)await wait()
+  check(w.P().pup.goods.includes(key)&&$('.pupMsg').innerText.includes('已兌換'),key+' received')
+  check($('.portrait canvas').getContext('2d').getImageData(0,0,320,320).data.some(x=>x),pose+' rendered')
+ }
+ await use('feed','eat');await use('mat','nap')
+ check($('[data-good="disc"]').disabled,'short on materials')
+ await click('.closeP');await boot();d=frame.contentDocument
+ await click('.meet');await click('.switchP');check($('[data-good="feed"]').innerText==='餵一碗','shop reload')
+ await click('[data-good="feed"]');check(w.P().resources.idea===2,'no second charge')
+ await click('.closeP')
+ log('PASS shop 320, feed, bed, insufficient funds, reuse after reload')
+ await click('#玩家一')
+ w.pick('3,3');await click('[onclick*="moveFrom=clicked"]')
+ w.pick('2,3');await click('.controls .primary')
+ check(w.P().pup.garden,'garden')
+ w.pick('2,3');await click('[onclick*="moveFrom=clicked"]')
+ w.pick('3,3');await click('.controls .primary')
+ log('PASS 3D puppy, pet, sleep, rename, reload, player isolation and story')
+ for(const width of [320,375,390,430,768,1024]){
+ await size(width,width===1024?768:900);w.go('world');fits('map '+width)
+ await click('#nav button:nth-child(3)');fits('workshop '+width)
+ await Promise.all([...d.querySelectorAll('dialog img')].map(i=>i.decode()))
+ w.go('learn');w.start('daily')
+ for(let i=0;i<6;i++){
+ const q=w.allQ()[i];q.prompt+='臺灣的風俗與地理環境'.repeat(9);
+ w.go('learn');w.start('daily');
+ const prompt=d.querySelector('#app h2');prompt.textContent=q.prompt;fits('prompt '+width);
+ }
+ w.go('world');w.P().inventory.path=1;w.beginPlacement('path')
+ for(let i=0;i<49;i++)hit(d.querySelectorAll('.plot')[i])
+ delete w.P().inventory.path;w.go('world')
+ log('PASS '+width+' layout, workshop, image decode, 49 hits')
+ }
+ await size(390,844)
+ await click('#nav button:nth-child(2)');await click('[onclick*="daily"]')
+ let kinds=new Set()
+ for(let j=0;j<6;j++){
+ let q=w.allQ().find(q=>d.body.innerText.includes(q.prompt));check(q,'question');kinds.add(q.type)
+ const choose=async val=>{let b=[...d.querySelectorAll('#app button')].find(b=>b.textContent===val);check(b,'option');b.click();await wait()}
+ if(q.type==='choice')await choose(q.answer)
+ else if(q.type==='order'){for(const a of q.answer)await choose(a)}
+ else q.answer.forEach((v,i)=>{let s=d.querySelectorAll('select')[i];s.value=v;s.dispatchEvent(new w.Event('change'))})
+ await size(844,390);await size(390,844);await click('[onclick="check()"]')
+ for(let i=0;i<60&&!$('.good,.prize');i++)await wait()
+ if(j===5){check($('.prize'),'round complete');await click('.prize .primary');break}
+ check(w.P().resources.wood===5,'premature reward')
+ check($('.good'),'feedback '+q.type);fits('feedback');await click('[onclick="next()"]')
+ }
+ check(kinds.size===4&&w.P().history.length===6&&w.P().resources.wood===11,'reward')
+ log('PASS 6 answers, 4 types, resize, rewards')
+ await click('#nav button:nth-child(3)');await click('dialog .item button')
+ for(let i=0;i<60&&!$('dialog .celebrate');i++)await wait()
+ await click('dialog .primary');await size(768,1024);await size(1024,768)
+ hit($('.plot'));await click('.controls .primary')
+ check(w.P().land['0,0']==='house','place')
+ hit($('.plot'));await click('[onclick*="moveFrom=clicked"]');hit([...d.querySelectorAll('.plot')].at(-1));await click('.controls .primary')
+ await wait();await click('[onclick="putback()"]')
+ await click('#nav button:nth-child(3)');await click('dialog h3 + .row button');hit($('.plot'));await click('.controls .primary')
+ const before=w.canonical(w.split({profiles:{test:w.P()}}).games)
+ let events=w.canonical(w.P().history)
+ await boot();d=frame.contentDocument
+ check(w.canonical(w.split({profiles:{test:w.P()}}).games)===before&&w.canonical(w.P().history)===events,'reload')
+ log('PASS craft, place, move, return, replace, IndexedDB reload')
+ await size(390,844)
+ await size(320,810);w.go('learn')
+ await click('[onclick="useBook()"]')
+ check(w.usingBook()&&w.activeQ('exam').length===186,'pack');fits('menu')
+ await click('[onclick*="daily"]')
+ const initialWood=w.P().resources.wood;const pool=w.allQ().filter(q=>q.status==='verified')
+ const first=pool.find(q=>d.body.innerText.includes(q.prompt))
+ check(first,'daily');fits('daily')
+ const target=pool.find(q=>q.type==='choice'&&q.unit===4)
+ w.start('daily',[target])
+ const wrong=[...d.querySelectorAll('.option')].find(b=>b.innerText!==target.answer)
+ wrong.click();await click('[onclick="check()"]')
+ check(d.body.innerText.includes(target.hint),'hint')
+ w.go('learn');await click('[onclick*="daily"]')
+ check(pool.some(q=>q.key!==target.key&&q.skillIds[0]===target.skillIds[0]&&d.body.innerText.includes(q.prompt)),'substitution')
+ for(const [idx,q] of pool.entries()){
+   if(idx%8===0)w.start('daily',pool.slice(idx,idx+8))
+   fits(q.key)
+   if(q.type==='choice'||q.type==='order'){
+     for(const answer of [q.answer].flat()){
+       const btn=[...d.querySelectorAll('#app button')].find(b=>b.textContent===answer)
+       check(btn,q.key);btn.click()
+     }
+   }else q.answer.forEach((v,i)=>{let s=d.querySelectorAll('select')[i];s.value=v;s.dispatchEvent(new w.Event('change'))})
+   await click('[onclick="check()"]')
+   for(let i=0;i<60&&!$('.good,.prize');i++)await wait()
+   fits('response '+q.key)
+   if(idx%8===7||idx===185){
+     check(w.P().pup.days.length===1&&$('.cheer canvas')&&$('.prize[open]')&&d.querySelectorAll('.loot svg').length===3,'icons')
+     check([...d.querySelectorAll('.loot strong')].every(el=>el.textContent==='+'+(idx%8+1+(idx===7?1:0))),'quantities')
+     check(w.P().resources.wood===initialWood+2+idx,'balance')
+     await click('.prize button:last-child')
+   }else{
+     check(w.P().resources.wood===initialWood+8*Math.floor(idx/8)+(idx>=8?1:0),'no early credits')
+     check($('.tick')&&!d.body.innerText.includes(q.source)&&!d.body.innerText.includes('獲得三種'),'compact')
+     if(idx===0){await click('details summary');check(d.body.innerText.includes(q.source),'optional source')}
+     await click('[onclick="next()"]')
+   }
+ }
+ w.go('world');await click('.meet');await click('.switchP');await use('disc','catch');await click('.closeP')
+ log('PASS flying disc')
+ w.go('records');check(d.body.innerText.includes('20 / 20'),'coverage');fits('records')
+ await boot();d=frame.contentDocument
+ check(w.P().history.length===193&&w.usingBook(),'new reload')
+ events=w.canonical(w.P().history)
+ await click('#玩家二');w.go('learn');check(!w.activeQ('daily').length&&!d.body.innerText.includes('四上社會'),'foreign pack')
+ w.go('parent');check(!d.body.innerText.includes('載入四上社會'),'grade menu');fits('grade five')
+ await click('#玩家一');w.go('records');await click('.atlas summary');fits('knowledge map')
+ check(w.usingBook()&&w.activeQ('exam').length===186&&d.querySelectorAll('.atlas details').length===40,'switch back')
+ log('PASS player grade isolation and 40 skill map')
+ log('PASS 23 batches with one correction bonus, short batch +2, icons, optional explanation, 186 textbook answers, 20 skills, hints, daily substitution, report, reload')
+ w.go('world')
+ await size(390,844)
+ const untilPose=async pose=>{frame.scrollIntoView({block:'center'});
+  for(let n=0;n<540;n++){if($('.dog')?.dataset.pose===pose)return;await wait()}
+  throw Error('missing '+pose+' got '+$('.dog')?.dataset.pose)
+ }
+ w.go('world');await click('.meet');await click('.switchP')
+ await click('[data-good="pool"]')
+ for(let i=0;i<80&&!$('.board.building');i++)await wait()
+ check($('.board.building'),'pool placement')
+ w.pick('5,4');await click('.controls .primary')
+ await untilPose('swim');fits('swim')
+ await click('[aria-label="取消選取"]');await click('.meet');await click('.switchP');await use('mat','nap');await click('[data-good="mat"] + .dock')
+ w.pick('3,5');await click('.controls .primary')
+ await untilPose('sleep');fits('bed')
+ await boot();d=frame.contentDocument
+ check(w.P().land['3,5']==='mat'&&w.P().land['5,4']==='pool','yard reload')
+ await click('.meet');await click('.switchP');await click('[data-good="fetch"]')
+ for(let n=0;n<60&&!$('.landing');n++)await wait()
+ check($('.landing'),'pick throw')
+ await click('.landing')
+ if(!w.matchMedia('(prefers-reduced-motion: reduce)').matches){await untilPose('carry')}
+ await untilPose('ball')
+ check(!$('.thrown')&&w.canonical(w.P().history)===events,'return without history')
+ log('PASS placement, swim, nap, reload, chase and return')
+ for(const width of [320,375,390,430,768,1024]){
+  await size(width,810);fits('compact '+width)
+  check(!$('.bench,.controls,.goShop,.yard')&&$('.dogbar').children.length===3&&$('.dogbar').offsetHeight<65,'single row '+width)
+ }
+ await click('.toss');check($('.landing'),'quick fetch');await click('.cancelAim')
+ w.pick('5,4');check(!$('.dogbar')&&$('.controls').innerText.includes('玩水'),'pool context')
+ w.pick('3,5');check($('.controls').innerText.includes('睡覺'),'bed context')
+ w.go('world');log('PASS compact row, shop, fetch, pool and bed controls')
+ await size(320,810)
+ const land=w.P().land, keys=Array.from({length:49},(_,i)=>(i%7)+','+Math.floor(i/7))
+ const models=['house','pond','tree','lantern','museum','flower','bridge','path']
+ for(const count of [0,24,49]){
+   w.P().land=Object.fromEntries(keys.slice(0,count).map((k,i)=>[k,models[i%8]]))
+   w.go('world');fits('density '+count)
+   check(frame.contentDocument.querySelectorAll('.figure').length===count,'model count')
+   check([...frame.contentDocument.querySelectorAll('.plot')].every(el=>w.getComputedStyle(el).strokeWidth==='0px'),'grid')
+   if(count){
+     for(const i of [0,1,2,3,4,5,6,7]){
+       const p=frame.contentDocument.querySelector('[aria-label$=" '+keys[i]+'"] .plot')
+       check(p,'model target')
+       hit(p);fits('select '+i)
+       check(frame.contentDocument.querySelector('.controls img').src.includes(models[i]+'.webp'),'selected')
+     }
+   }
+ }
+ log('PASS 0/24/49 density, eight model controls')
+ w.P().land=Object.fromEntries(keys.filter((k,i)=>[0,2,9,11,12,15,17,20,24,29,31,32,36,39,40,44].includes(i)).map((k,i)=>[k,models[i%8]]))
+ w.go('world')
+ const fdoc=frame.contentDocument
+ frame.scrollIntoView({block:'center'});const anim=fdoc.getAnimations().filter(a=>a.playState==='running')
+ const t=anim.map(a=>a.currentTime)
+ log('Observing motion for 30 s')
+ await new Promise(r=>setTimeout(r,30100))
+ if(!w.matchMedia('(prefers-reduced-motion: reduce)').matches)check(anim.filter((a,i)=>a.currentTime>t[i]).length>=2,'motion')
+ const quiet=fdoc.createElement('style')
+ quiet.textContent='*{animation:none!important;transition:none!important}'
+ fdoc.head.append(quiet)
+ w.P().land=land;w.go('world');hit(fdoc.querySelector('.plot'))
+ check(fdoc.querySelector('.controls img')&&w.canonical(w.P().history)===events,'quiet selection')
+ log('PASS animation interval, quiet selection, no new events')
+ log('DONE')
+}
+run().catch(e=>log('FAIL '+e.message+' '+e.stack))
+window.addEventListener('pagehide',()=>{frame.remove();indexedDB.deleteDatabase(id)})
+</script>
