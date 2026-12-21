@@ -2,8 +2,8 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 function game(file,old=false){
  let code=fs.readFileSync(file,'utf8').split('<script>').at(-1).split('</script>')[0].replace(/boot\(\);\s*$/,'')
- if(!old)code=fs.readFileSync('grade5.js','utf8')+'\n'+fs.readFileSync('lessons.js','utf8')+'\n'+code
- if(!old||['base41','base51'].includes(file))code=fs.readFileSync(file==='base41'?'studio41':'assets/studio.js','utf8')+'\n'+code
+ if(!old||file==='idx55')code=fs.readFileSync('grade5.js','utf8')+'\n'+fs.readFileSync('lessons.js','utf8')+'\n'+code
+ if(!old||['base41','base51','idx55'].includes(file))code=fs.readFileSync(file==='base41'?'studio41':'assets/studio.js','utf8')+'\n'+code
  return Function('assert','old',`
  const document={body:{},querySelector:()=>null,querySelectorAll:()=>[],getElementById:()=>({insertAdjacentHTML(){},style:{}})},window={scrollTo(){}},localStorage={setItem(){},getItem(){}},confirm=()=>true
  ${code}
@@ -22,7 +22,7 @@ function game(file,old=false){
  }
  return async fixture=>{
  if(old){
- await answer(0);await profile('玩家二');await answer(1);await craft('path');state.disabled.push(allQ()[4].key);P().reports.push({key:allQ()[4].key,time:new Date().toISOString(),reason:'test'});await save()
+ await answer(0);await profile('玩家二');if(typeof currentPack==='function'&&!currentPack())await useBook();await answer(typeof currentPack==='function'?6:1);await craft('path');state.disabled.push(allQ()[4].key);P().reports.push({key:allQ()[4].key,time:new Date().toISOString(),reason:'test'});await save()
  return backup()
  }
  {
@@ -37,7 +37,7 @@ function game(file,old=false){
  const keys=new Set()
  while(keys.size<all.length){
   const block=drawSet(all,false)
-  assert.equal(block.length,8)
+  assert.equal(block.length,Math.min(8,all.length-keys.size))
   for(const q of block){
    if(keys.size===all.length)break
    assert(!keys.has(q.key),q.key)
@@ -92,6 +92,7 @@ function game(file,old=false){
  }
  }
  const baseline=structuredClone(state)
+ ${fs.readFileSync("release.cjs","utf8")}
  await useBook(4);const sample=activeQ('daily')[0]
  state.disabled.push(sample.key);await save()
  await profile('玩家二');assert.equal(gradeNow(),5)
@@ -185,12 +186,12 @@ function game(file,old=false){
  assert(await restore(fixture,'full'));assert.equal(P().history.length,1);assert.equal(P().inventory.path,1)
  await profile('玩家一');assert.equal(P().history[0].eventId,fixture.payload.events[0].eventId)
  await restore(fixture,'full');assert.equal(P().history.length,1);assert.equal(state.profiles.玩家二.reports.length,1)
- const restored=await backup()
+ if(fixture.payload.meta.settings.pack===fifth.id)await profile('玩家二');const restored=await backup()
  for(let k of ['events','games'])assert.equal(canonical(restored.payload[k]),canonical(fixture.payload[k]))
  for(let k of ['reports','settings','disabled','packs','learners'])assert.equal(canonical(restored.payload.meta[k]),canonical(fixture.payload.meta[k]))
  for(const bad of [null,{...fixture,schemaVersion:4},{...fixture,checksum:'bad'}]){
  const before=canonical(state);await assert.rejects(restore(bad,'full'));assert.equal(canonical(state),before)}
- console.log('PASS Beta.1 import, duplicate, two profiles, payload, invalid versions/checksums')
+ console.log('PASS prior version import, duplicate, two profiles, payload, invalid versions/checksums')
  const base=structuredClone(state)
  const incoming=structuredClone(state)
  incoming.profiles.玩家一.resources.wood=70
@@ -211,7 +212,7 @@ function game(file,old=false){
  start('exam');assert(!quiz)
  for(let ok of [false,true,true,false]){
  await answer(0,ok);assert.equal(activeQ('wrong').length,ok?0:1)}
- assert.equal(P().history.length,4);assert.deepEqual(P().resources,{wood:6,clay:5,idea:4})
+ assert.equal(P().history.length,4);assert.deepEqual(P().resources,{wood:5,clay:4,idea:3})
  for(let i=1;i<4;i++){await answer(i);assert(feedback.ok)}
  assert.equal(P().history.length,7)
  {
@@ -285,11 +286,11 @@ function game(file,old=false){
  const sample=fresh()
  sample.history=[trial(a,'old',4),trial(a,'today',0)]
  assert.equal(roundBonus(sample,{...round,mode:'exam'},t).extra,0)
- assert.equal(roundBonus(sample,round,t).extra,2);assert.equal(sample.bonus.stars,1)
+ assert.equal(roundBonus(sample,round,t).extra,1);assert.equal(sample.bonus.stars,1)
  assert.equal(roundBonus(sample,round,t).extra,0);assert.equal(sample.bonus.stars,1)
  sample.history=[trial(a,'old',1,false),trial(a,'today',0)]
  assert.equal(roundBonus(sample,round,t).extra,1);assert.equal(roundBonus(sample,round,t).extra,0)
- assert.equal(roundBonus(sample,round,t+studyDay).extra,3)
+ assert.equal(roundBonus(sample,round,t+studyDay).extra,2)
  const unit=activeQ('daily').filter(q=>q.unit===4)
  for(const id of new Set(unit.map(q=>q.skillIds[0]))){
   const [a,b]=unit.filter(q=>q.skillIds[0]===id)
@@ -349,7 +350,7 @@ function game(file,old=false){
  await profile('玩家二');assert(progressBySkill().every(g=>!g.last))
  state=empty;await persist(state)
  for(let i=0;i<204;i++){await answer(i+6);assert(feedback.ok&&feedback.reward);assert(learn().includes('class="loot"'))}
- assert.equal(P().history.length,204);assert.equal(P().resources.wood,211)
+ assert.equal(P().history.length,204);assert.equal(Object.values(P().resources).reduce((a,b)=>a+b),217)
  assert(records().includes('20 / 20'));assert(parent().includes('四上社會'));assert(parent().includes('Birdie · 教材設定'))
  const bundle=await backup();await restore(bundle,'full');assert.equal(P().history.length,204)
  console.log('PASS 204 question keys/feedback, 20 skills, unit limits, adaptive substitution, mastery evidence, player isolation, backup roundtrip')
@@ -371,17 +372,18 @@ function game(file,old=false){
  fail=true;await send();assert(!quiz);assert.equal(P().resources.wood,5);assert.equal(P().claimQueue.length,7)
  fail=false;start('daily',eight)
  for(let i=0;i<8;i++){await send();next()}
- assert.deepEqual(P().resources,{wood:13,clay:12,idea:11});assert.equal(quiz.earned,8)
+ assert.deepEqual(P().resources,{wood:6,clay:6,idea:6});assert.equal(quiz.earned,6)
  assert(learn().includes('材料送到'));assert.equal(P().rewarded.length,8)
- await closeRound();assert.equal(P().resources.wood,13)
+ await closeRound();assert.equal(P().resources.wood,6)
  start('daily',eight)
  for(let i=0;i<8;i++){await send();next()}
  assert.equal(quiz.earned,0);assert(!learn().includes('class="loot"'))
  start('daily',activeQ('daily').filter(q=>q.type==='choice').slice(8,10))
- await send();finishEarly();assert.equal(P().resources.wood,13)
+ await send();finishEarly();assert.equal(P().resources.wood,6)
  start('daily',[eight[0]]);await send(false);assert(feedback.retry);await next();await idle()
- assert.equal(quiz.earned,1);assert.equal(P().resources.wood,14)
- console.log('PASS 7 pending, restore, players, final save rollback, +8 once, repeat +0, interrupted carry, final wrong')
+ assert.equal(quiz.earned,1);assert.equal(P().resources.wood,7)
+ console.log('PASS 7 pending, restore, players, final save rollback, +6 total once, repeat +0, interrupted carry, final wrong')
+ Object.assign(P().resources,{wood:14,clay:13,idea:12});ledger(P()).stars=0;await persist(state)
  const savedHistory=canonical(P().history)
  const beforeShop=structuredClone(state)
  fail=true;assert(!await redeem('feed'));fail=false
@@ -423,7 +425,7 @@ function game(file,old=false){
   else quiz.mapping={...q.answer}
   await check();if(!quiz.settled)next()
  }
- assert(quiz.notes.includes('每日完成 +2'))
+ assert(quiz.notes.includes('每日完成 +1'))
  console.log('PASS both facilities, move, return, duplicate rejection, star redemption, daily end to end')
  }
  `)(assert,old)

@@ -83,29 +83,35 @@ function missionState(pool,clock=Date.now()){
  return {seen,byKey,list,pending,due,hits,total:trials.size,passed:list.filter(g=>g.days.size>=2)}
 }
 function missionItems(pool){
- return missionState(pool).due.slice(0,5).map(g=>{
+ const info=missionState(pool)
+ return info.due.slice(0,5).map(g=>{
   const miss=g.qs.find(q=>q.key===g.missed)
-  const score=q=>Number(q.key===g.lastHelp)*16+Number(q.key===g.missed)*8+Number(!!miss.focus&&q.focus!==miss.focus)*4+Number(q.text&&q.text===miss.text||false)*2
+  const score=q=>Number(q.key===g.lastHelp)*16+Number(q.key===g.missed)*8+Number(info.seen.has(q.key))*3+Number(!!miss.focus&&q.focus!==miss.focus)*4+Number(q.text&&q.text===miss.text||false)*2
   return shuffle(g.qs).sort((a,b)=>score(a)-score(b))[0]
  })
 }
 function drawSet(pool,exam){
- const info=missionState(pool),left=shuffle(pool),out=[],used=new Set(),topics=new Set(),counts=[0,0,0,0]
- const quota=exam?5:2
+ const info=missionState(pool)
+ // Finish the first pass with a short round. Keep missed items in the help queue.
+ const fresh=pool.filter(q=>!info.seen.has(q.key))
+ const deferred=new Set(info.pending.map(g=>g.missed))
+ const review=pool.filter(q=>!deferred.has(q.key))
+ const left=shuffle(exam?pool:fresh.length?fresh:review.length?review:pool),out=[],used=new Set(),topics=new Set(),counts=[0,0,0,0]
+ const quota=exam?5:2, units=new Map()
  const n=q=>info.seen.get(q.key)?.n||0
  const time=q=>info.seen.get(q.key)?.time||0
  const pending=new Set(info.pending.map(g=>g.id))
  function take(q){
-  out.push(q);left.splice(left.indexOf(q),1);used.add(q.skillIds[0]);topics.add(q.focus);counts[kinds.indexOf(genre(q))]++
+  units.set(q.unit,(units.get(q.unit)||0)+1);out.push(q);left.splice(left.indexOf(q),1);used.add(q.skillIds[0]);topics.add(q.focus);counts[kinds.indexOf(genre(q))]++
  }
  while(left.length&&out.length<quota*4){
   const low=Math.min(...left.map(n))
-  let choices=exam?left:left.filter(q=>n(q)===low)
+  let choices=left.filter(q=>n(q)===low)
   const k=kinds.findIndex((kind,i)=>counts[i]<quota&&choices.some(q=>genre(q)===kind))
   if(k>=0)choices=choices.filter(q=>genre(q)===kinds[k])
   const score=q=>{
    const g=info.byKey.get(q.key)
-   return (used.has(g.id)?500:0)+(q.focus&&topics.has(q.focus)?100:0)+(g.attempts?40:0)+(pending.has(g.id)?20:0)+Math.min(15,g.attempts)+time(q)/1e12
+   return 22*(units.get(q.unit)||0)+(used.has(g.id)?500:0)+(q.focus&&topics.has(q.focus)?100:0)+(g.attempts?40:0)+(pending.has(g.id)?20:0)+Math.min(15,g.attempts)+time(q)/1e12
   }
   choices=choices.slice().sort((a,b)=>score(a)-score(b))
   const wantPair=out.length+2<=quota*4&&k===3&&counts[k]+2<=quota
@@ -121,4 +127,963 @@ function helpSummary(){
  const rate=(a,b)=>b?Math.round(100*a/b)+'%':'—'
  return '<section class="notice"><b>目前範圍 · 含模擬考</b><p>題庫探索率 '+s.seen.size+' / '+pool.length+'（'+rate(s.seen.size,pool.length)+'）<br>主題覆蓋率 '+used+' / '+s.list.length+'（'+rate(used,s.list.length)+'）<br>首次答對率 '+rate(s.hits,s.total)+' · 每次作答只計第一個答案</p><p>待加強 '+s.pending.length+' · 已克服 '+s.passed.length+' · 尚未接觸 '+(s.list.length-used)+'</p>'+
  s.pending.map(g=>'<div>'+esc(g.qs[0].knowledge)+' · '+g.days.size+'/2 '+(s.due.includes(g)?'可練習':'明天再練')+'</div>').join('')+'<small>初答錯誤會加入求助清單。求助任務中跨兩天獨立答對即可移出，再答錯會重新累積。</small></section>'
+}
+
+// Apply revisions without changing stored packs, skill IDs or past snapshots.
+const revisions100=[
+ {
+  "k01-3": {
+   "revision": 3,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "○ 正確",
+   "prompt": "越南河粉和客家粄條的吃法不同，卻都能放進米食特展。",
+   "explanation": "兩者都用米製作，烹調和搭配方式各有特色。",
+   "analysis": {
+    "× 錯誤": "兩者都用米製作，烹調和搭配方式各有特色。"
+   },
+   "level": 2
+  },
+  "k02-1": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "同學不習慣皮蛋的味道，表示他不尊重我們的飲食文化。",
+   "explanation": "口味和尊重是兩回事。可以介紹食物，也要尊重別人是否品嘗。",
+   "analysis": {
+    "○ 正確": "口味和尊重是兩回事。可以介紹食物，也要尊重別人是否品嘗。"
+   },
+   "level": 2
+  },
+  "k03-1": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "○ 正確",
+   "prompt": "漢堡改用米飯夾住肉排，是把不同飲食習慣結合的例子。",
+   "explanation": "保留漢堡夾餡的做法，改用米飯，就有了新的吃法。",
+   "analysis": {
+    "× 錯誤": "保留漢堡夾餡的做法，改用米飯，就有了新的吃法。"
+   },
+   "level": 2
+  },
+  "k03-3": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "判斷料理是否融合兩地特色，主要看原產地的客人喜不喜歡。",
+   "explanation": "應該找食材或做法結合的證據，個人口味不能證明是否融合。",
+   "analysis": {
+    "○ 正確": "應該找食材或做法結合的證據，個人口味不能證明是否融合。"
+   },
+   "level": 2
+  },
+  "k04-3": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "○ 正確",
+   "prompt": "把客家藍衫改成婚禮禮服，也能讓傳統服飾在新的場合延續。",
+   "explanation": "設計可以配合新需求，同時保留原來的特色。",
+   "analysis": {
+    "× 錯誤": "設計可以配合新需求，同時保留原來的特色。"
+   },
+   "level": 2
+  },
+  "k05-2": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "知道新同學來自越南，就能判斷她會因宗教信仰戴頭巾。",
+   "explanation": "同一國家的人也有不同信仰與穿著。",
+   "analysis": {
+    "○ 正確": "同一國家的人也有不同信仰與穿著。"
+   },
+   "level": 2
+  },
+  "k06-1": {
+   "revision": 3,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "○ 正確",
+   "prompt": "捷運在遊客多的車站增加外語廣播，能幫助旅客辨認下車站。",
+   "explanation": "聽得懂站名和提醒，就比較容易找到目的地。",
+   "analysis": {
+    "× 錯誤": "聽得懂站名和提醒，就比較容易找到目的地。"
+   },
+   "level": 2
+  },
+  "k07-3": {
+   "revision": 3,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "林小山改名叫林向海，這兩張姓名卡顯示他的姓氏改變了。",
+   "explanation": "兩張卡都姓林，改變的是名字。",
+   "analysis": {
+    "○ 正確": "兩張卡都姓林，改變的是名字。"
+   },
+   "level": 2
+  },
+  "plus-0-3": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "把碗粿放在「越南米食」展區，符合課文的分類。",
+   "explanation": "課文介紹的碗粿是閩南米食，越南的例子是河粉。",
+   "analysis": {
+    "○ 正確": "課文介紹的碗粿是閩南米食，越南的例子是河粉。"
+   },
+   "level": 2
+  },
+  "plus-3-3": {
+   "revision": 3,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "○ 正確",
+   "prompt": "排灣族傳統中的百步蛇具有守護的意義。",
+   "explanation": "百步蛇被視為守護神，使用相關圖紋前應了解其意義和規範。",
+   "analysis": {
+    "× 錯誤": "百步蛇被視為守護神，使用相關圖紋前應了解其意義和規範。"
+   },
+   "level": 2
+  },
+  "plus-3-4": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "○ 正確",
+   "prompt": "早期客家人挑選耐穿的布料，和日常耕種的需要有關。",
+   "explanation": "勞動時衣服容易磨損，耐穿很重要。",
+   "analysis": {
+    "× 錯誤": "勞動時衣服容易磨損，耐穿很重要。"
+   },
+   "level": 2
+  },
+  "plus-6-3": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "兩個孩子分別跟爸爸和媽媽姓，就能判斷他們不是親兄妹。",
+   "explanation": "兄妹可能分別從父姓或母姓，不能只看姓氏判斷。",
+   "analysis": {
+    "○ 正確": "兄妹可能分別從父姓或母姓，不能只看姓氏判斷。"
+   },
+   "level": 2
+  },
+  "k08-2": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "要在每年的國曆月曆標記端午節，都應畫在五月五日。",
+   "explanation": "端午節按農曆五月初五，對應的國曆日期會變動。",
+   "analysis": {
+    "○ 正確": "端午節按農曆五月初五，對應的國曆日期會變動。"
+   },
+   "level": 2
+  },
+  "k09-2": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "○ 正確",
+   "prompt": "中秋節一家人改用烤肉聚會，仍可以表達團圓的意義。",
+   "explanation": "相聚的方式會改變，團聚的心意仍能延續。",
+   "analysis": {
+    "× 錯誤": "相聚的方式會改變，團聚的心意仍能延續。"
+   },
+   "level": 2
+  },
+  "k09-3": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "○ 正確",
+   "prompt": "無法返鄉的家人透過網路祭祖，也能表達追念祖先的心意。",
+   "explanation": "清明節祭祖重在思念與感恩，方式可以因應生活而改變。",
+   "analysis": {
+    "× 錯誤": "清明節祭祖重在思念與感恩，方式可以因應生活而改變。"
+   },
+   "level": 2
+  },
+  "k11-2": {
+   "revision": 3,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "用潑水洗去壞運是課文介紹的耶誕節習俗。",
+   "explanation": "這是潑水節的祝福方式，耶誕節則與紀念耶穌誕生有關。",
+   "analysis": {
+    "○ 正確": "這是潑水節的祝福方式，耶誕節則與紀念耶穌誕生有關。"
+   },
+   "level": 2
+  },
+  "k13-2": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "只知道阿里山一月均溫約 7°C、七月約 15°C，便能確定七月是全年最熱的月份。",
+   "explanation": "只能判斷七月比一月暖，還缺其他月份的資料。",
+   "analysis": {
+    "○ 正確": "只能判斷七月比一月暖，還缺其他月份的資料。"
+   },
+   "level": 2,
+   "hint": "分辨「兩個月份比較」和「全年比較」。"
+  },
+  "k14-2": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "○ 正確",
+   "prompt": "看到家人在寶寶滿四個月時用餅乾為他祝福，可以推測他們在辦收涎。",
+   "explanation": "收涎常在嬰兒滿四個月時舉行，餅乾是重要線索。",
+   "analysis": {
+    "× 錯誤": "收涎常在嬰兒滿四個月時舉行，餅乾是重要線索。"
+   },
+   "level": 2
+  },
+  "k15-2": {
+   "revision": 3,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "課文介紹的魯凱族勇士禮讚，由新娘抱起新郎。",
+   "explanation": "是新郎抱起新娘，象徵能負擔重任。",
+   "analysis": {
+    "○ 正確": "是新郎抱起新娘，象徵能負擔重任。"
+   },
+   "level": 2
+  },
+  "plus-8-3": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "○ 正確",
+   "prompt": "元宵節吃圓圓的元宵，寄託了幸福團圓的心願。",
+   "explanation": "圓形讓人聯想到家人團聚。",
+   "analysis": {
+    "× 錯誤": "圓形讓人聯想到家人團聚。"
+   },
+   "level": 2
+  },
+  "plus-9-4": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "○ 正確",
+   "prompt": "要介紹阿美族豐年祭的由來，可以從早期收穫小米的生活談起。",
+   "explanation": "豐年祭和收穫後表達感謝有關。",
+   "analysis": {
+    "× 錯誤": "豐年祭和收穫後表達感謝有關。"
+   },
+   "level": 2
+  },
+  "plus-12-3": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "布袋戲被叫作掌中戲，主要是因為戲臺只有手掌那麼大。",
+   "explanation": "名字來自用手掌和手指操偶的方式。",
+   "analysis": {
+    "○ 正確": "名字來自用手掌和手指操偶的方式。"
+   },
+   "level": 2
+  },
+  "plus-13-3": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "抓周時寶寶選了畫筆，長輩就能據此確定他將來的工作。",
+   "explanation": "抓周表達祝福與期望，不能預測職業。",
+   "analysis": {
+    "○ 正確": "抓周表達祝福與期望，不能預測職業。"
+   },
+   "level": 2
+  },
+  "k17-2": {
+   "revision": 3,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "小組已經在班上排好訪問時間，便可以把它當成里長答應的時間。",
+   "explanation": "先告知身分、目的、時間和地點，等對方同意再確定。",
+   "analysis": {
+    "○ 正確": "先告知身分、目的、時間和地點，等對方同意再確定。"
+   },
+   "level": 2
+  },
+  "k18-2": {
+   "revision": 3,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "○ 正確",
+   "prompt": "同一張地圖用到網路照片和訪談故事時，應分別標明出處。",
+   "explanation": "兩種資料的來源不同，分開記錄才方便查證。",
+   "analysis": {
+    "× 錯誤": "兩種資料的來源不同，分開記錄才方便查證。"
+   },
+   "level": 2
+  },
+  "k19-3": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "只要地圖上的路名清楚，遊客就能從字的排列判斷北方。",
+   "explanation": "路名用來認路，還要有方位標示來判斷方向。",
+   "analysis": {
+    "○ 正確": "路名用來認路，還要有方位標示來判斷方向。"
+   },
+   "level": 2
+  },
+  "k20-3": {
+   "revision": 3,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "○ 正確",
+   "prompt": "試走時發現廟宇的故事貼在學校旁，應先核對位置再移動故事卡。",
+   "explanation": "景點和故事的位置要能對應，讀者才不會走錯。",
+   "analysis": {
+    "× 錯誤": "景點和故事的位置要能對應，讀者才不會走錯。"
+   },
+   "level": 2,
+   "hint": "先看地圖上的故事和實際地點能否對上。"
+  },
+  "plus-15-3": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "在家看老廟屋頂的網路照片，可以把這次查詢記成實地走訪。",
+   "explanation": "看網站屬於上網查詢，親自到現場觀察才是實地走訪。",
+   "analysis": {
+    "○ 正確": "看網站屬於上網查詢，親自到現場觀察才是實地走訪。"
+   },
+   "level": 2
+  },
+  "plus-15-4": {
+   "revision": 3,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "○ 正確",
+   "prompt": "想了解阿公小時候的遊戲地點，訪問阿公能取得親身經驗。",
+   "explanation": "親歷者能提供當年的回憶，也可以再用老照片比對。",
+   "analysis": {
+    "× 錯誤": "親歷者能提供當年的回憶，也可以再用老照片比對。"
+   },
+   "level": 2
+  },
+  "plus-16-5": {
+   "revision": 3,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "受訪者不願錄音，只要訪問結束後刪檔，就可以先錄下來整理。",
+   "explanation": "尊重對方的意願，可詢問能否改用筆記記錄。",
+   "analysis": {
+    "○ 正確": "尊重對方的意願，可詢問能否改用筆記記錄。"
+   },
+   "level": 2
+  },
+  "plus-17-3": {
+   "revision": 3,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "○ 正確",
+   "prompt": "引用書中的家鄉故事，記下書名和頁碼有助於查回原文。",
+   "explanation": "書名幫助找書，頁碼幫助定位故事。",
+   "analysis": {
+    "× 錯誤": "書名幫助找書，頁碼幫助定位故事。"
+   },
+   "level": 2
+  },
+  "plus-17-5": {
+   "revision": 3,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "○ 正確",
+   "prompt": "景點和圖外故事卡使用相同編號，可以讓讀者找到對應的故事。",
+   "explanation": "相同編號能連結位置和文字，也能避免文字遮住道路。",
+   "analysis": {
+    "× 錯誤": "相同編號能連結位置和文字，也能避免文字遮住道路。"
+   },
+   "level": 2
+  },
+  "plus-18-3": {
+   "revision": 3,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "畫故事地圖時，先把景點畫滿整張紙，再決定地圖範圍，比較容易安排位置。",
+   "explanation": "先決定範圍與方位，才能安排道路和景點的相對位置。",
+   "analysis": {
+    "○ 正確": "先決定範圍與方位，才能安排道路和景點的相對位置。"
+   },
+   "level": 2
+  },
+  "plus-19-4": {
+   "revision": 3,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "○ 正確",
+   "prompt": "要輪流到各班分享地圖，應先詢問各班方便的時間。",
+   "explanation": "各班課表不同，先協調才能順利解說。",
+   "analysis": {
+    "× 錯誤": "各班課表不同，先協調才能順利解說。"
+   },
+   "level": 2
+  },
+  "k10-1": {
+   "revision": 2,
+   "options": [
+    "祖靈籃與女祭司",
+    "小米收穫後跳豐年舞",
+    "祈求新一季小米順利生長"
+   ],
+   "answer": [
+    "邵族祖靈祭",
+    "阿美族豐年祭",
+    "小米播種祭"
+   ],
+   "explanation": "邵族祭祖靈，阿美族慶豐收。播種祭則和開始種小米有關。"
+  },
+  "k03-4": {
+   "revision": 3,
+   "text": "校慶市集裡，美玲用越南春捲皮，包進阿公做的客家鹹豬肉。旁邊用兩種語言寫著攤位名稱。",
+   "prompt": "哪個細節最能證明料理結合了兩地特色？",
+   "options": [
+    "春捲皮搭配客家鹹豬肉",
+    "用兩種語言寫招牌",
+    "在校慶市集販售"
+   ],
+   "answer": "春捲皮搭配客家鹹豬肉",
+   "explanation": "要從食材和做法判斷。越南春捲皮和客家餡料出現在同一道料理裡。",
+   "analysis": {}
+  },
+  "k02-3": {
+   "revision": 3,
+   "text": "小雨在永和中興街散步，看見好幾家店賣韓國食品，還在餐館吃到韓式料理。她沒有調查居民的出生地，也沒問食材的來源。",
+   "prompt": "這份紀錄最能支持哪個說法？",
+   "level": 3
+  },
+  "plus-4-4": {
+   "revision": 2,
+   "text": "文化日的展示桌上有兩件傳統服飾。一件是節慶盛裝，另一件平常就能穿。同學邀你試穿，但你不熟悉當地的規矩。",
+   "prompt": "試穿前最適合先問什麼？",
+   "level": 3
+  },
+  "k11-3": {
+   "revision": 3,
+   "text": "新住民說：「在臺灣參加潑水節，讓我想起小時候過年的情景。」鄰居說：「我今天才知道，潑水也能傳達祝福！」",
+   "prompt": "從兩人的分享來看，這場活動有什麼意義？",
+   "level": 3
+  },
+  "k14-3": {
+   "revision": 2,
+   "text": "阿文在成年禮上鑽過七娘媽亭。另一位阿美族同學分享，族裡的青少年會一起參加賽跑等訓練。",
+   "prompt": "兩種活動有什麼共同意義？",
+   "level": 3
+  },
+  "k09-4": {
+   "revision": 2,
+   "text": "昨晚全家吃年夜飯，今天一早到廟裡祈福，接著向親友拜年。爸爸說，再過兩週就要吃元宵了。",
+   "prompt": "日記中的今天最可能是哪一天？",
+   "level": 3
+  },
+  "k17-4": {
+   "revision": 3,
+   "text": "小青留言：「請您明天下午來學校受訪。」對方回覆：「哪一班？幾點？想聊什麼？」",
+   "prompt": "哪則回覆能回答對方的三個問題？",
+   "level": 3
+  },
+  "plus-15-5": {
+   "revision": 3,
+   "text": "阿公說小時候「大街」在河邊，阿婆卻說她搬來時「大街」在車站前。兩人說的街道都曾有許多店鋪。",
+   "prompt": "要釐清兩種說法，應先查什麼？",
+   "level": 3
+  },
+  "plus-15-6": {
+   "revision": 3,
+   "text": "村裡有一座同名的老橋。有人說重建時換了位置，有人說只是換了橋面。旁邊的廟和學校一直沒有搬遷。",
+   "prompt": "要判斷橋的位置有沒有變，哪種方法最可靠？",
+   "level": 3
+  },
+  "plus-16-4": {
+   "revision": 2,
+   "text": "市場要辦六十週年展。小組想知道攤位過去賣什麼，又有哪些攤位是最近才出現的。",
+   "prompt": "訪問老攤商時，哪個問題最符合展覽需要？",
+   "level": 3
+  },
+  "plus-17-6": {
+   "revision": 3,
+   "text": "一張老樹照片有拍攝日期和地點，另一張只有上網日期。組員想用照片呈現同一棵樹在不同年代的樣子。",
+   "prompt": "先選哪張作為比較的起點？",
+   "level": 3
+  },
+  "plus-18-6": {
+   "revision": 3,
+   "text": "試走的人依照地圖順利找到學校，卻說：「校門旁的故事卡被圖案擋住了，最後幾行也好小。」",
+   "prompt": "應優先檢查哪一項？",
+   "level": 3
+  },
+  "plus-19-5": {
+   "revision": 3,
+   "text": "社區長輩已在活動中心集合，有些人不方便走遠。大家希望一邊聽老街的故事，一邊向小組提問。",
+   "prompt": "哪種安排最符合這群聽眾的需要？",
+   "level": 3
+  },
+  "plus-19-6": {
+   "revision": 3,
+   "text": "導覽結束了。老師想知道聽眾能不能把一段故事和它發生的地方連起來。",
+   "prompt": "哪個活動最能檢查這項成果？",
+   "level": 3
+  },
+  "plus-0-2": {
+   "revision": 3,
+   "prompt": "哪一種米食的名稱直接告訴你，烹煮時把米裝在哪裡？",
+   "grid": null,
+   "answer": "竹筒飯",
+   "options": [
+    "竹筒飯",
+    "炒粄條",
+    "河粉"
+   ],
+   "analysis": {
+    "炒粄條": "竹筒飯的竹筒就是裝米烹煮的容器。",
+    "河粉": "竹筒飯的竹筒就是裝米烹煮的容器。"
+   },
+   "explanation": "竹筒飯的竹筒就是裝米烹煮的容器。",
+   "hint": "從食物名稱找出容器。"
+  },
+  "plus-1-2": {
+   "revision": 3,
+   "prompt": "要研究韓國家庭怎樣讓蔬菜經過醃漬產生風味，適合選哪一道？",
+   "grid": null,
+   "answer": "泡菜",
+   "options": [
+    "泡菜",
+    "打拋豬肉",
+    "白斬雞配桔醬"
+   ],
+   "analysis": {
+    "打拋豬肉": "泡菜是醃漬的蔬菜，另外兩道是肉類料理。",
+    "白斬雞配桔醬": "泡菜是醃漬的蔬菜，另外兩道是肉類料理。"
+   },
+   "explanation": "泡菜是醃漬的蔬菜，另外兩道是肉類料理。"
+  },
+  "plus-5-2": {
+   "revision": 3,
+   "prompt": "學校想讓學生有機會練習說自己的家鄉話，哪項安排最直接？",
+   "grid": null,
+   "answer": "開設母語課程",
+   "options": [
+    "開設母語課程",
+    "增加外語車站廣播",
+    "把校名翻譯成英文"
+   ],
+   "analysis": {
+    "增加外語車站廣播": "母語課提供學生學習及使用家鄉語言的機會。",
+    "把校名翻譯成英文": "母語課提供學生學習及使用家鄉語言的機會。"
+   },
+   "explanation": "母語課提供學生學習及使用家鄉語言的機會。",
+   "hint": "想一想哪種安排能讓孩子開口說。"
+  },
+  "plus-8-2": {
+   "revision": 3,
+   "prompt": "記者想幫龍舟賽的報導加一張同一節日的習俗照片，該選哪一張？",
+   "grid": null,
+   "answer": "插艾草、掛香包",
+   "options": [
+    "插艾草、掛香包",
+    "掃墓、吃潤餅",
+    "賞月、分月餅"
+   ],
+   "analysis": {
+    "掃墓、吃潤餅": "插艾草、掛香包和划龍舟都是端午節習俗。",
+    "賞月、分月餅": "插艾草、掛香包和划龍舟都是端午節習俗。"
+   },
+   "explanation": "插艾草、掛香包和划龍舟都是端午節習俗。"
+  },
+  "plus-9-2": {
+   "revision": 3,
+   "prompt": "哪一個活動最能呈現阿美族在收穫後表達感謝的心情？",
+   "grid": null,
+   "answer": "跳豐年舞",
+   "options": [
+    "跳豐年舞",
+    "準備祖靈籃",
+    "舉行小米播種祭"
+   ],
+   "analysis": {
+    "準備祖靈籃": "阿美族會在豐年祭中跳豐年舞。播種在收穫之前。",
+    "舉行小米播種祭": "阿美族會在豐年祭中跳豐年舞。播種在收穫之前。"
+   },
+   "explanation": "阿美族會在豐年祭中跳豐年舞。播種在收穫之前。"
+  },
+  "plus-10-2": {
+   "revision": 3,
+   "prompt": "想體驗課文提到的緬甸傳統新年，應該選哪個活動？",
+   "grid": null,
+   "answer": "四月中旬相互潑水",
+   "options": [
+    "四月中旬相互潑水",
+    "十二月到教堂過耶誕節",
+    "農曆正月十五賞花燈"
+   ],
+   "analysis": {
+    "十二月到教堂過耶誕節": "課文以泰國和緬甸為例，說明潑水節迎接新年的習俗。",
+    "農曆正月十五賞花燈": "課文以泰國和緬甸為例，說明潑水節迎接新年的習俗。"
+   },
+   "explanation": "課文以泰國和緬甸為例，說明潑水節迎接新年的習俗。"
+  },
+  "plus-7-2": {
+   "revision": 3,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "○ 正確",
+   "prompt": "要在月曆上找元宵節和端午節，可以用農曆日期查這兩個節日。",
+   "explanation": "元宵節是農曆正月十五，端午節是農曆五月初五。",
+   "analysis": {
+    "× 錯誤": "元宵節是農曆正月十五，端午節是農曆五月初五。"
+   },
+   "level": 2,
+   "grid": null
+  },
+  "plus-13-2": {
+   "revision": 3,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "○ 正確",
+   "prompt": "整理成長相簿時，周歲抓周的照片應排在收涎和成年禮之間。",
+   "explanation": "按年齡排列，滿四個月收涎，周歲抓周，再來才是成年禮。",
+   "analysis": {
+    "× 錯誤": "按年齡排列，滿四個月收涎，周歲抓周，再來才是成年禮。"
+   },
+   "level": 2,
+   "grid": null
+  },
+  "plus-17-2": {
+   "revision": 3,
+   "text": "畢業班想知道老樹的樹冠有沒有變大。資料夾裡有三份檔案。甲是阿公在樹下玩耍的訪談，乙是從同一位置拍下的歷年老樹照片，丙是新花圃設計圖。",
+   "prompt": "哪一份最能幫助大家比較樹冠大小的變化？",
+   "grid": null,
+   "level": 3,
+   "hint": "找能看出不同年份樹冠大小的資料。"
+  }
+ },
+ {
+  "tf-port-1": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "展板把淡水開港列在西元 1885 年臺灣建省之後，這個順序正確。",
+   "explanation": "淡水在 1860 年代已開港通商，比宣布建省早。",
+   "analysis": {
+    "○ 正確": "淡水在 1860 年代已開港通商，比宣布建省早。"
+   },
+   "level": 2
+  },
+  "tf-coast-1": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "牡丹社事件後，清廷在南部修築砲臺和恆春城，主要是為了增加糖的出口。",
+   "explanation": "這些工程是為了加強防衛，不能因為靠近港口就歸為貿易建設。",
+   "analysis": {
+    "○ 正確": "這些工程是為了加強防衛，不能因為靠近港口就歸為貿易建設。"
+   },
+   "level": 2,
+   "hint": "分辨軍事設施和商業設施。"
+  },
+  "tf-province-1": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "把「因牡丹社事件來臺防範」和「擔任臺灣首任巡撫」兩張卡都放在劉銘傳名下，是正確的。",
+   "explanation": "前者是沈葆楨，後者才是劉銘傳。",
+   "analysis": {
+    "○ 正確": "前者是沈葆楨，後者才是劉銘傳。"
+   },
+   "level": 2
+  },
+  "tf-people-1": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "要製作馬雅各在南臺灣的行醫路線，可以把他創辦的淡水女學堂列為其中一站。",
+   "explanation": "淡水女學堂在北部，由馬偕設立。馬雅各在南部開設西式醫館。",
+   "analysis": {
+    "○ 正確": "淡水女學堂在北部，由馬偕設立。馬雅各在南部開設西式醫館。"
+   },
+   "level": 2
+  },
+  "tf-plate-1": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "如果山脈的高度多年來變化不明顯，就能推斷這段期間板塊沒有擠壓。",
+   "explanation": "板塊擠壓可使山脈隆起，侵蝕也會降低高度，兩者可能同時進行。",
+   "analysis": {
+    "○ 正確": "板塊擠壓可使山脈隆起，侵蝕也會降低高度，兩者可能同時進行。"
+   },
+   "level": 2
+  },
+  "tf-shape-1": {
+   "revision": 3,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "甲地外圍高、中央低平，乙地頂面平坦又高出附近的平原。應把甲標為台地、乙標為盆地。",
+   "explanation": "兩張標籤應對調。甲是盆地，乙是台地。",
+   "analysis": {
+    "○ 正確": "兩張標籤應對調。甲是盆地，乙是台地。"
+   },
+   "level": 2
+  },
+  "tf-forest-1": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "太平山的舊照片有運木設施，表示今天當地仍以採伐天然林為主要用途。",
+   "explanation": "舊照片反映過去的林業活動。林場已轉型為國家森林遊樂區。",
+   "analysis": {
+    "○ 正確": "舊照片反映過去的林業活動。林場已轉型為國家森林遊樂區。"
+   },
+   "level": 2
+  },
+  "tf-plain-1": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "屏東農民改種蓮霧，是因為製糖業沒落後，平原的氣候從炎熱轉為寒冷。",
+   "explanation": "改種熱帶水果是利用當地原有的炎熱氣候，產業變化不代表氣候變冷。",
+   "analysis": {
+    "○ 正確": "改種熱帶水果是利用當地原有的炎熱氣候，產業變化不代表氣候變冷。"
+   },
+   "level": 2
+  },
+  "tf-slope-1": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "同樣遇到強降雨時，植被遭到破壞的坡地比水土保持良好的坡地更不容易發生土石流。",
+   "explanation": "植被遭破壞會影響水土保持，遇到強降雨時風險會提高。",
+   "analysis": {
+    "○ 正確": "植被遭破壞會影響水土保持，遇到強降雨時風險會提高。"
+   },
+   "level": 2
+  },
+  "tf-ground-1": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "西南沿海的魚塭若改抽更多地下水，便能減緩地層下陷。",
+   "explanation": "超抽地下水會增加地層下陷的風險，應降低對地下水的依賴。",
+   "analysis": {
+    "○ 正確": "超抽地下水會增加地層下陷的風險，應降低對地下水的依賴。"
+   },
+   "level": 2,
+   "hint": "想想抽水量和地面高度的關係。"
+  },
+  "tf-house-1": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "小組用膠填滿石板模型的牆縫，這樣能呈現傳統魯凱族石板屋讓煙從牆壁排出的方式。",
+   "explanation": "傳統石板牆保留縫隙，煙能從縫隙飄出。填滿後就演示不出這個特點。",
+   "analysis": {
+    "○ 正確": "傳統石板牆保留縫隙，煙能從縫隙飄出。填滿後就演示不出這個特點。"
+   },
+   "level": 2
+  },
+  "tf-inquiry-1": {
+   "revision": 3,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "「家鄉的埤塘有哪些用途？」必須改成以「為什麼」開頭，才能成為小書的探究問題。",
+   "explanation": "詢問用途也有明確的探究方向，問題不必用固定的開頭。",
+   "analysis": {
+    "○ 正確": "詢問用途也有明確的探究方向，問題不必用固定的開頭。"
+   },
+   "level": 2
+  },
+  "tf-cite-1": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "同學自己拍的照片只要記下網站名稱和搜尋日期，就符合課本的自拍照片出處格式。",
+   "explanation": "自行拍攝要記下拍攝者和拍攝時間，網站名稱與檢索時間則用在網路資料。",
+   "analysis": {
+    "○ 正確": "自行拍攝要記下拍攝者和拍攝時間，網站名稱與檢索時間則用在網路資料。"
+   },
+   "level": 2,
+   "hint": "先看照片是怎麼取得的。"
+  },
+  "tf-team-1": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "小組只記下每個人的工作和姓名，就能直接從這張表判斷誰已經按時完成。",
+   "explanation": "分工表能看出誰負責什麼。還需記錄預定日期和達成情況，才能判斷進度。",
+   "analysis": {
+    "○ 正確": "分工表能看出誰負責什麼。還需記錄預定日期和達成情況，才能判斷進度。"
+   },
+   "level": 2,
+   "hint": "比較分工表和進度表的欄位。"
+  },
+  "tf-show-1": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "× 錯誤",
+   "prompt": "小書展示會上，負責介紹的組員應請觀眾等到活動結束後再自行查找答案。",
+   "explanation": "小組可以安排一、兩位專家介紹作品，並在現場回答問題。",
+   "analysis": {
+    "○ 正確": "小組可以安排一、兩位專家介紹作品，並在現場回答問題。"
+   },
+   "level": 2
+  },
+  "term5-shape-0": {
+   "revision": 2,
+   "options": [
+    "○ 正確",
+    "× 錯誤"
+   ],
+   "answer": "○ 正確",
+   "prompt": "雨水沖刷會帶走地表物質，所以即使山脈持續隆起，量到的高度也可能變化不大。",
+   "explanation": "高度是隆起與侵蝕共同影響的結果。",
+   "analysis": {
+    "× 錯誤": "高度是隆起與侵蝕共同影響的結果。"
+   },
+   "level": 2
+  }
+ }
+]
+function termReview(pack){
+ const revisions=revisions100[pack.grade-4]
+ return {...pack,questions:pack.questions.map(q=>revisions[q.id]?{...q,...revisions[q.id]}:q)}
 }
