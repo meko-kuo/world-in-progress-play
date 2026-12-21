@@ -97,7 +97,7 @@ function game(file,old=false){
  await profile('玩家二');assert.equal(gradeNow(),5)
  assert.equal(activeQ('daily').length,0);assert(!learn().includes('四上社會'))
  assert(learn().includes('開始五上社會'));await useBook();choosePack(0);
- assert.equal(activeQ('daily').length,288);assert.equal(progressBySkill().length,61);assert(studyReport().includes('五上社會'))
+ assert.equal(activeQ('daily').length,288);assert.equal(progressBySkill().length,61);assert(studyReport().includes('Jasper · 五上社會'))
  {
  const prev=state;state=structuredClone(prev)
  const pool=activeQ('daily'),different=[...new Map(pool.map(q=>[q.skillIds[0],q])).values()].slice(0,27)
@@ -218,7 +218,7 @@ function game(file,old=false){
  const beforeView=canonical(state),payload=split(state)
  const copy={schemaVersion:1,gameSaveVersion:1,payload,eventCount:payload.events.length,checksum:await checksum(payload)}
  const view=await readOnlyHistory(copy)
- assert(view.includes("玩家一 · 7 次作答")&&view.includes("玩家二 · 0 次作答"))
+ assert(view.includes("Birdie · 7 次作答")&&view.includes("Jasper · 0 次作答"))
  assert(parent().includes("本機作答總覽"));assert.equal(view,parentHistory(state))
  await assert.rejects(readOnlyHistory({...copy,checksum:"bad"}))
  assert.equal(beforeView,canonical(state))
@@ -350,7 +350,7 @@ function game(file,old=false){
  state=empty;await persist(state)
  for(let i=0;i<204;i++){await answer(i+6);assert(feedback.ok&&feedback.reward);assert(learn().includes('class="loot"'))}
  assert.equal(P().history.length,204);assert.equal(P().resources.wood,211)
- assert(records().includes('20 / 20'));assert(parent().includes('四上社會'))
+ assert(records().includes('20 / 20'));assert(parent().includes('四上社會'));assert(parent().includes('Birdie · 教材設定'))
  const bundle=await backup();await restore(bundle,'full');assert.equal(P().history.length,204)
  console.log('PASS 204 question keys/feedback, 20 skills, unit limits, adaptive substitution, mastery evidence, player isolation, backup roundtrip')
  state=initial()
