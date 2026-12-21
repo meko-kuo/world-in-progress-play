@@ -98,6 +98,24 @@ function game(file,old=false){
  assert.equal(activeQ('daily').length,0);assert(!learn().includes('四上社會'))
  assert(learn().includes('開始五上社會'));await useBook();choosePack(0);
  assert.equal(activeQ('daily').length,288);assert.equal(progressBySkill().length,61);assert(studyReport().includes('五上社會'))
+ {
+ const prev=state;state=structuredClone(prev)
+ const pool=activeQ('daily'),different=[...new Map(pool.map(q=>[q.skillIds[0],q])).values()].slice(0,27)
+ const selected=different.concat(pool.filter(q=>!different.includes(q)&&different.some(d=>d.skillIds[0]===q.skillIds[0])).slice(0,3))
+ P().history=[]
+ assert(simpleReport().includes('尚未作答'))
+ const event=(q,i)=>({sessionId:'r',key:q.key,time:new Date().toISOString(),correct:i>=4,status:'verified',mode:'exam'})
+ P().history=selected.map(event)
+ const html=studyReport()
+ for(const x of ['30 題','258 題沒做過','87%','答對 26 次','27 / 61','4 個主題','求助任務 · 4 題'])assert(html.includes(x),x)
+ assert(!html.includes('0/2'))
+ P().history.push({...event(selected[0],4),hints:1})
+ assert.equal(html,studyReport())
+ P().history.push({...event(selected[0],4),sessionId:'new',mode:'wrong'})
+ assert(simpleReport().includes('再答對一天')&&simpleReport().includes('求助任務 · 3 題'))
+ state=prev
+ console.log('PASS summary, exams, unique questions, retries, pending topics and next day')
+ }
  for(const u of [0,3,4,5]){
  await useBook(u);const pool=activeQ('daily');assert(pool.every(q=>q.pack===fifth.id&&(!u||q.unit===u)))
  assert.equal(dailyBook(pool).length,8)
