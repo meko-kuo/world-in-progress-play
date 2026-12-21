@@ -202,7 +202,18 @@ function game(file,old=false){
  go('world');await craft('house');assert.deepEqual(P().resources,{wood:2,clay:2,idea:3})
  assert.equal(P().inventory.house,1);beginPlacement('house');pick('2,2');assert(!pending);pick('0,0');assert(!P().land['0,0']);confirmPlot();await idle()
  assert.equal(P().inventory.house,0);assert.equal(P().land['0,0'],'house')
- moveFrom='0,0';pick('6,6');confirmPlot();await idle();assert.equal(P().land['6,6'],'house');putback();await idle();assert.equal(P().inventory.house,1)
+ const hand={setPointerCapture(){}},actions=[]
+ bindPup(hand,k=>actions.push(k))
+ const finger={isPrimary:true,button:0,pointerId:1,clientX:2,clientY:2}
+ const tapDog=()=>{hand.onpointerdown(finger);hand.onpointerup(finger);hand.onclick({detail:1,preventDefault(){}})}
+ tapDog();tapDog();assert.equal(actions.at(-1),'hop')
+ hand.onpointerdown(finger);hand.onpointermove({...finger,clientX:35});hand.onpointerup(finger)
+ tapDog();assert.equal(actions.at(-1),'pet')
+ assert(model('bridge',1).includes('url(#brookWater)'))
+ await turnPiece();await idle();assert(P().turned['0,0']);assert(board().includes('scale(-1 1)'))
+ {const {meta,games,events}=split(state);assert(join(meta,games,events).profiles[state.active].turned['0,0'])}
+ console.log('PASS tap, jump, stroke, brook and orientation restore')
+ moveFrom='0,0';pick('6,6');confirmPlot();await idle();assert.equal(P().land['6,6'],'house');assert.deepEqual(P().turned,{'6,6':true});putback();await idle();assert.deepEqual(P().turned,{});assert.equal(P().inventory.house,1)
  const snap=canonical(state);await craft('museum');go('workshop');go('world');assert.equal(canonical(state),snap)
  P().land={};P().inventory.path=49
  for(let p of plots){beginPlacement('path');pick(p.key);confirmPlot();await idle();assert.equal(P().land[p.key],'path')}
@@ -369,7 +380,7 @@ function game(file,old=false){
  for(const id of ['mat','pool']){
   go('world');yardPlace(id);pick('2,2');assert(!pending);pick('0,0');confirmPlot();await idle()
   assert.equal(P().land['0,0'],id);assert.equal(yardStock()[id],0)
-  moveFrom='0,0';pick('6,6');confirmPlot();await idle();assert.equal(P().land['6,6'],id)
+ moveFrom='0,0';pick('6,6');confirmPlot();await idle();assert.equal(P().land['6,6'],id)
   putback();await idle();assert.equal(yardStock()[id],1)
   assert(!await redeem(id))
  }
