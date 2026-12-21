@@ -196,6 +196,16 @@ function game(file,old=false){
  assert.equal(P().history.length,4);assert.deepEqual(P().resources,{wood:6,clay:5,idea:4})
  for(let i=1;i<4;i++){await answer(i);assert(feedback.ok)}
  assert.equal(P().history.length,7)
+ {
+ const beforeView=canonical(state),payload=split(state)
+ const copy={schemaVersion:1,gameSaveVersion:1,payload,eventCount:payload.events.length,checksum:await checksum(payload)}
+ const view=await readOnlyHistory(copy)
+ assert(view.includes("玩家一 · 7 次作答")&&view.includes("玩家二 · 0 次作答"))
+ assert(parent().includes("本機作答總覽"));assert.equal(view,parentHistory(state))
+ await assert.rejects(readOnlyHistory({...copy,checksum:"bad"}))
+ assert.equal(beforeView,canonical(state))
+ console.log("PASS both players, read-only parent history and checksum")
+ }
  const stable=canonical(state);fail=true;await answer(4);assert(storageIssue&&!feedback);assert.equal(canonical(state),stable);fail=false
  console.log('PASS exam exclusion, 4 types, duplicate submit, wrong queue, rewards, save failure')
  state=structuredClone(baseline);state.profiles.玩家一=fresh();Object.assign(P(),{learnerId:uuid(),createdAt:new Date().toISOString()});await persist(state)
