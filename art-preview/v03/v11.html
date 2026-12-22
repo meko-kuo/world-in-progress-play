@@ -1,0 +1,1265 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>我的小小世界</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3eb;color:#35483e;font-family:system-ui,-apple-system,sans-serif}header{padding:22px max(18px,5vw);background:#fffdf7;border-bottom:1px solid #e0dfd4;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:25px;margin:0;letter-spacing:3px}small,.muted{color:#68786c;font-size:13px}button,select,input{font:inherit}button,select{border:1px solid #cbd8ca;background:#fffdf7;color:#35483e;border-radius:12px;padding:10px 15px;cursor:pointer}button:hover{background:#e9f0e3}button:disabled{opacity:.45;cursor:default}.primary,.active{background:#496f5c;color:white;border-color:#496f5c}.primary:hover,.active:hover{background:#355744}main{max-width:1150px;margin:auto;padding:18px}nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:18px}.panel{background:#fffdf8;border:1px solid #e0dfd4;border-radius:20px;padding:18px;box-shadow:0 5px 22px #3a493b09}h2{margin:0 0 12px;font-size:20px}h3{font-size:16px;margin:14px 0 8px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.resources{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chip{background:#eef0e5;padding:8px 12px;border-radius:10px;font-size:14px}.notice{background:#f4ebd7;padding:12px;border-radius:10px;font-size:14px;line-height:1.6}.item{display:flex;align-items:center;gap:10px;border-bottom:1px solid #e9e7df;padding:10px 0}.item:last-child{border:0}.grow{flex:1}.thumb{width:56px;height:56px;background:#f0f1e7;border-radius:12px}.board{width:100%;display:block;touch-action:manipulation;background:linear-gradient(#e9f0e8,#f4f1e6);border-radius:15px}.tile{cursor:pointer}.tile:hover{filter:brightness(1.1)}.pop{animation:pop .55s ease}@keyframes pop{50%{transform:translateY(-10px)}}.option{display:block;width:100%;text-align:left;margin:8px 0}.good{background:#e0efdf}.bad{background:#f6dfd7}.bar{height:8px;background:#e9eadf;border-radius:8px;overflow:hidden}.bar>div{height:100%;background:#719b79}.hidden{display:none}textarea{width:100%;min-height:90px;font:inherit;border:1px solid #ccc;border-radius:8px;padding:10px}p{line-height:1.65}#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#35483e;color:white;padding:12px 20px;border-radius:12px;z-index:9;max-width:90%;display:none}details{margin:10px 0}summary{cursor:pointer} @media(max-width:760px){.layout{grid-template-columns:1fr}main{padding:12px}header{padding:15px}h1{font-size:22px}.panel{padding:14px}}
+ 
+:root{--ink:#5e4733;--paper:#fff9e9;--wood:#c79a68;--moss:#64835c}
+body{color:var(--ink);background:radial-gradient(ellipse at 15% 0%,#fff5d6 0,transparent 48%),repeating-linear-gradient(3deg,#e6c7a1 0px,#e6c7a1 2px,#ebd1b0 3px,#ebd1b0 31px);min-height:100vh}
+header{background:linear-gradient(115deg,#fff6d9,#e8c79c);border-bottom:4px solid #a77a50;box-shadow:0 5px 20px #805b3330}h1{font-family:Georgia,"Noto Serif TC",serif;font-size:clamp(25px,4vw,40px);letter-spacing:.08em;color:#654226;text-shadow:0 2px #fff9df}small,.muted{color:#766650}main{max-width:1380px;padding:clamp(10px,2vw,26px)}nav{gap:8px;display:flex;flex-wrap:wrap}nav button,button{border:1px solid #c5a37a;background:linear-gradient(#fff8e5,#ecd4ae);color:#62462e;border-radius:10px;box-shadow:0 2px 0 #b88d60;min-height:44px;font-weight:600}button:hover{background:#fff2cf}button:focus-visible,select:focus-visible{outline:3px solid #b46941;outline-offset:3px}.primary,.active{background:linear-gradient(#79976a,#59784f);color:#fffdf1;border-color:#56734c;box-shadow:0 3px 0 #405a38}.primary:hover,.active:hover{background:#54764d}.panel{background:linear-gradient(135deg,#fffdf1,#fcf0d8);border:1px solid #c6a77e;border-radius:18px;box-shadow:0 5px 0 #b9956b,0 12px 26px #704a2524;padding:clamp(14px,2vw,24px)}.layout{grid-template-columns:minmax(0,1.9fr) minmax(265px,1fr);align-items:start}.board{background:radial-gradient(ellipse at 45% 20%,#fff8d9,#e5e8c8 65%,#c5c4a1);border:1px solid #c0a77c;border-radius:14px;overflow:visible}.thumb{background:radial-gradient(#fff9df,#e9d8b9);width:76px;height:76px;border:1px solid #dfc7a3}.chip{background:#f4e3bd;border:1px solid #e0bd86;color:#65492f}.notice{background:#f5e7c9}.good{background:#e3edd7}.bad{background:#f8e4d1}.item{border-color:#e5d1ae}.option{min-height:50px}.collection{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px}.collect-card{text-align:center;background:#fff7e6;border:1px solid #ddc09b;border-radius:14px;padding:12px}.collect-card .thumb{width:100%;height:110px}.collect-card.locked .thumb{filter:grayscale(1);opacity:.45}.hero{max-width:850px;margin:0 auto}.celebrate{text-align:center;background:radial-gradient(#fff9cf,#f4e1b9);border:2px solid #cfab70;border-radius:16px;padding:24px}.celebrate .thumb{width:150px;height:150px;animation:reveal .7s ease-out}.spark{animation:twinkle 1.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.model-active .smoke{animation:smoke 1.8s ease-out infinite}.model-active .sway{animation:sway .9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:bottom center}.model-active .ripple{animation:ripple 1.3s infinite;transform-box:fill-box;transform-origin:center}.model-active .glow{animation:twinkle .7s infinite alternate}.model-active .visitor{animation:visitor 1.8s ease-in-out infinite alternate}.model-active .door{animation:door .7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:left}.model-active .flutter{animation:flutter 1.4s ease-in-out infinite alternate}.model-active .step{animation:twinkle .8s infinite alternate}@keyframes reveal{from{transform:scale(.55);opacity:0}to{transform:scale(1);opacity:1}}@keyframes smoke{from{transform:translateY(4px);opacity:.8}to{transform:translateY(-16px);opacity:0}}@keyframes sway{to{transform:rotate(7deg)}}@keyframes ripple{from{transform:scale(.5);opacity:1}to{transform:scale(1.6);opacity:0}}@keyframes twinkle{50%{opacity:.25}}@keyframes visitor{to{transform:translate(22px,-5px)}}@keyframes door{to{transform:scaleX(.25)}}@keyframes flutter{to{transform:translate(10px,-14px)}}@media(max-width:850px){.layout{grid-template-columns:1fr}.board{max-height:65vh}.panel{min-width:0}nav button{flex:1 1 95px}header{padding:14px}main{padding:10px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.model-active .flutter,.model-active .visitor{pointer-events:none}.board .tile>path:first-child{stroke:#8c7957;stroke-width:.35}.collect-card .thumb{box-shadow:inset 0 0 14px #c9a77444}.panel h2{font-family:Georgia,"Noto Serif TC",serif;letter-spacing:.04em}.board{overflow:hidden}.board .tile:hover{filter:brightness(1.045)}@media(max-width:480px){header .row{width:100%}header .row button{flex:1}.board{max-height:none}.collection{grid-template-columns:repeat(2,minmax(0,1fr))}.item .thumb{width:64px;height:64px}}
+
+body{background:radial-gradient(ellipse at 50% 0,#f9e6b6 0,transparent 70%),repeating-linear-gradient(4deg,#ac7950 0,#b98557 2px,#c79565 5px,#c18b5c 35px);color:#5b3e29}header{margin:12px auto 0;max-width:1320px;width:calc(100% - 24px);border:2px solid #9d683e;border-radius:21px;background:linear-gradient(115deg,#fbe1b2,#dca873);box-shadow:inset 0 0 0 3px #ffe9bc,0 5px 0 #805033,0 12px 28px #50331c44}header h1{font-weight:900;text-shadow:0 2px #fff2d4,0 3px #b68a5b}nav{justify-content:center;margin:4px 0 18px}nav button{flex:1;min-width:105px;background:linear-gradient(#ffeac5,#e3b37c);border:2px solid #a97543;box-shadow:inset 0 0 0 2px #ffedce,0 4px 0 #98633b;font-weight:800}nav button.active{background:linear-gradient(#819854,#4c713c);color:#fff9dc;box-shadow:inset 0 0 0 2px #b4c47b,0 4px 0 #40582d}nav button:before{display:block;font-size:23px;line-height:1.2;margin:2px}nav button:nth-child(1):before{content:'🏡'}nav button:nth-child(2):before{content:'🧭'}nav button:nth-child(3):before{content:'🛠️'}nav button:nth-child(4):before{content:'📖'}nav button:nth-child(5):before{content:'⚙️'}.panel{border:3px solid #b17b48;background:radial-gradient(ellipse at 30% 10%,#fff8df,#f4dfb5);box-shadow:inset 0 0 0 3px #fff3d5,0 6px 0 #865532,0 14px 24px #56371d44;border-radius:23px}.board{background:radial-gradient(ellipse at 45% 30%,#fff8df,#ead3a8);border:0;max-height:none}.board .tile>path:first-child{stroke:transparent;stroke-width:0}.board.building .tile>path:first-child{stroke:#fff4ce;stroke-width:1.2}.board.building .tile:hover .plot{fill:#fff0ad;fill-opacity:.55}.board .tile:hover{filter:none}.board .tile:hover .plot{stroke:#f5eab9;stroke-width:1.2}.model-idle .smoke{animation:smoke 4s ease-out infinite}.model-idle .ripple{animation:ripple 4s ease-out infinite;transform-box:fill-box;transform-origin:center}.model-idle .sway{animation:sway 4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:bottom center}.model-idle .glow{animation:twinkle 3s infinite alternate}.model-idle .flutter{animation:flutter 4s ease-in-out infinite alternate}.thumb{background:radial-gradient(#fff9e5,#e9cfa6);border:1px solid #c7a36d}.collect-card{border:2px solid #d1ad7d;background:linear-gradient(#fff6df,#efdbb7);box-shadow:0 3px 0 #c5a074}.collect-card .thumb{height:145px}.world-hint{font-size:12px;text-align:center;margin:5px 0 12px}.preview-note{font-size:12px;background:#fff0c9;border-radius:8px;padding:5px 10px;text-align:center;margin:12px auto 0;max-width:420px}@media(max-width:600px){header{padding:12px;text-align:center;justify-content:center;margin-top:8px}header h1{font-size:30px}header .row{justify-content:center}nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}nav button{min-width:0;padding:6px 2px;font-size:12px;line-height:1.4}nav button:nth-child(5){grid-column:1/-1;min-height:32px;font-size:12px}nav button:nth-child(5):before{display:inline;font-size:12px}.layout{gap:12px}.panel{padding:10px}.board{width:100%;max-height:none}.collect-card .thumb{height:120px}.preview-note{margin:8px 12px}}
+
+.board .plot{pointer-events:all}.model-idle .smoke,.model-active .smoke,.model-idle .flutter,.model-active .flutter{pointer-events:none}
+
+.board .tile .plot{pointer-events:all;stroke:transparent;stroke-width:0}.board.building .tile .plot{stroke:#fff4ce;stroke-width:1.2}.board.building .model-idle,.board.building .model-active,.board.building .model-idle *,.board.building .model-active *{pointer-events:none}.board .tile .plot:hover{stroke:#f5eab9;stroke-width:1.2}
+</style><link rel="stylesheet" href="assets/studio.css?v=3"><style>.study{margin-bottom:22px}.study summary{cursor:pointer;padding:14px 0;line-height:1.7}.study details{border-bottom:1px solid #dbb886}.study summary b{color:#3d642c}.panel .item:has(select){display:grid;grid-template-columns:1fr 1fr;padding:9px 0}.panel .item select{max-width:100%;width:100%;font-size:16px;padding:6px}.panel button{white-space:normal;overflow-wrap:anywhere;margin-bottom:5px} @media(max-width:650px){.panel .item:has(select){grid-template-columns:1fr}.panel .item select{max-width:100%}.panel button.option{height:auto;text-align:left}}</style><style>.round-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px;margin:12px 0}
+.tick{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font:900 29px system-ui;color:white;background:#518044;box-shadow:inset 0 0 0 3px #b9d58a,0 3px #315030;animation:unpack .32s both}
+.round-actions button.primary{min-width:140px}
+.clue{width:100%;padding:12px 14px;background:#fff1d7;border-radius:14px;margin:0}
+.quiz-foot{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.quiz-foot button,.quiz-foot summary{font-size:14px;cursor:pointer}
+.quiz-foot>button{background:none;border:none;box-shadow:none;text-decoration:underline;color:#73553a}
+dialog.prize{max-height:86dvh;overflow:auto;width:min(92vw,430px);padding:20px 12px;text-align:center;background:radial-gradient(ellipse at 50% 10%,#fffbd9,#ffe3ac);border:6px solid #b77139;box-shadow:inset 0 0 0 3px #fff8cd,0 5px 0 #67331b,0 18px 50px #35190e80;animation:unpack .38s both}
+.seal{margin:0 auto 8px;width:56px;height:56px;font-size:34px;line-height:48px;background:#c34f2a;color:#ffdf69;border:4px solid #ffc65c;border-radius:50%;box-shadow:0 3px #96461c}
+.prize h2,.prize p{margin:6px auto}.prize p{font-size:15px}
+.loot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px auto 10px}
+.loot div{background:linear-gradient(#fffdf2,#ffe8bb);border:2px solid #d29953;border-radius:16px;padding:6px 0;box-shadow:0 3px #bf7b38;animation:unpack .46s var(--lag) both;font-weight:bold}
+.loot svg,.loot strong{display:block;margin:auto}.loot svg{width:min(18vw,76px);filter:drop-shadow(0 3px 1px #99522233)}.loot strong{font-size:24px;color:#426727}
+.prize button{display:block;width:90%;margin:14px auto 4px}.prize small{display:block}
+@keyframes unpack{0%{opacity:0;transform:translateY(10px) scale(.75)}70%{transform:scale(1.04)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.prize,.loot div,.tick{animation:none!important}}
+.field{position:relative;container-type:inline-size}
+.dogstage{position:absolute;inset:0;margin:auto;width:min(100%,86.58svh);height:100%;pointer-events:none}
+@media(min-width:851px){.dogstage{width:min(100%,clamp(567.74px,78.06svh,993.55px))}}
+@media(max-width:850px){.dogstage{width:min(100%,79.48svh)}}
+@media(orientation:landscape) and (max-height:510px){.dogstage{width:min(100%,105.03svh)}}
+button.dog,button.dog:hover,button.dog:active,.portrait,.portrait:hover,.portrait:active,.cheer{position:relative;display:block;isolation:isolate;background:none;box-shadow:none;border:0;padding:0;filter:none;touch-action:manipulation}
+button.dog,button.dog:hover,button.dog:active{position:absolute;pointer-events:auto;width:18%;aspect-ratio:1;transform:translate(-50%,-80%);z-index:1;min-width:46px;min-height:46px}
+.dog canvas,.portrait canvas,.cheer canvas{display:block;width:100%;height:auto;filter:drop-shadow(1px 2px 1px #6335073d);pointer-events:none}
+.dog:before,.portrait:before,.cheer:before{content:'';position:absolute;inset:72% 15% 9%;background:radial-gradient(ellipse,#67412070,transparent 69%);z-index:-1}
+.dog i,.portrait i,.cheer i{position:absolute;font-style:normal;right:9%;top:0;font-size:clamp(16px,4cqw,30px);color:#dd4934;text-shadow:0 1px 3px white;animation:love 1.4s infinite alternate ease-in-out;pointer-events:none}
+@keyframes love{to{transform:translate(4px,-6px) rotate(12deg)}}
+.dogbar,.pActions,.pupPanel form{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:9px}
+.dogbar button,.pActions button,.pupPanel form button{min-height:44px;padding:6px 12px;font-size:15px}
+.dogbar .meet{background:linear-gradient(#fffae5,#ffdda2);max-width:100%;color:#683414}
+.meet span{margin-right:3px}.meet b{font-size:20px}
+dialog.pupPanel{width:min(390px,94vw);max-height:92svh;overflow:auto;padding:16px 13px;background:linear-gradient(#fff8e6,#ffe3ad);border:5px solid #98562f;box-shadow:inset 0 0 0 3px #fff5ca,0 12px 30px #39220c66;text-align:center}
+.pupPanel .closeP{position:absolute;right:9px;top:8px;width:44px;height:44px;padding:0;font-size:24px}
+.pupPanel h2{margin:3px 34px;color:#633414}
+.pupPanel .portrait{width:min(100%,30svh,240px);margin:auto;aspect-ratio:1;border-radius:48%;touch-action:none;background:radial-gradient(ellipse 63% 19% at 50% 80%,#abbd61 0%,#d6d486 62%,transparent 65%),radial-gradient(#fffbe8,#fff7ce00 70%)}
+.pupPanel p,.story{font-size:15px;line-height:1.55;margin:12px auto}
+.story{background:#fffae4;border-radius:14px;padding:9px;text-align:left}
+.pupPanel input{min-width:0;width:56%;font-size:16px;min-height:44px}
+.prize .cheer{width:min(115px,16svh);margin:-12px auto -5px}
+.kennel{position:absolute;left:25%;top:72%;background:linear-gradient(90deg,#bc6030,#ffc580);color:#ffd089;border:2px solid #854525;border-radius:32% 32% 8% 8%;width:9%;aspect-ratio:1;box-shadow:1px 4px 3px #59331955}
+.kennel:before{content:'';position:absolute;width:90%;height:90%;left:5%;top:-29%;transform:rotate(45deg);background:#bf4930;border-radius:15%;border:2px solid #8d4027;clip-path:polygon(0 0,100% 0,0 100%)}
+.kennel b{position:absolute;inset:29% 18% 0;border-radius:50% 50% 0 0;background:#593524;font-size:clamp(10px,3cqw,18px)}
+@media(prefers-reduced-motion:reduce){.dog i,.portrait i,.cheer i{animation:none}}
+.flutter{position:absolute;font-size:clamp(14px,3cqw,24px);animation:floatBy 3s ease-in-out infinite alternate;filter:drop-shadow(1px 2px 1px #52371955)}
+@keyframes floatBy{0%{transform:translate(-120%,0) rotate(-20deg)}50%{transform:translate(-30%,-40%) rotate(10deg) scaleX(.6)}100%{transform:translate(40%,5%) rotate(23deg)}}
+@media(prefers-reduced-motion:reduce){.flutter{animation:none}}
+button.dog,.pupPanel .portrait{touch-action:none!important;user-select:none;-webkit-touch-callout:none}button.dog{clip-path:ellipse(44% 45% at 50% 51%)}
+.pupPanel .switchP{padding:6px 14px;min-height:44px;font-size:15px}
+.pupPanel .portrait{width:min(100%,27svh,224px)}
+.pupPanel .pupMsg{font-size:15px;color:#84451d;font-weight:700;margin:-6px auto 6px}
+.wallet{font-size:14px;font-weight:bold;color:#fff1ce;background:#75452a;border-radius:13px;margin:9px auto;padding:7px 0}
+.shelf{display:grid;grid-template-columns:19% 1fr auto;text-align:left;align-items:center;gap:5px;background:#fff8e5;border:1px solid #ce9954;border-bottom-width:3px;border-radius:15px;padding:5px 6px;margin-bottom:6px}
+.shelf canvas{width:100%;filter:drop-shadow(0 3px 2px #794a2544)}
+.shelf small{display:block;font-size:13px;line-height:1.35}
+.shelf button{font-size:14px;padding:5px 8px;min-height:44px}
+.shelf button:disabled{opacity:.56}
+.pupPanel .pupShop>small{font-size:13px}
+@media(max-height:560px){.pupPanel .portrait{width:115px}.pupPanel{padding-top:7px}}
+.rules{font-size:14px;padding:6px 9px;margin-top:7px;background:#fff5d5;border-radius:13px;text-align:left;line-height:1.6}
+.rules summary{cursor:pointer;font-weight:bold;text-align:center}
+.yard,.scarves{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:7px}
+.yard button,.scarves button,.shelf .dock{min-height:44px;font-size:14px;padding:6px 12px}
+.scarves [aria-pressed=true],.yard button{background:linear-gradient(#67ac85,#396e51);color:white;border-color:#416541;text-shadow:0 1px #18331c}
+.shelf .dock{grid-column:1/-1}
+.dogstage button.landing,.dogstage button.cancelAim{position:absolute;pointer-events:auto;z-index:5;padding:4px;min-height:44px;min-width:44px}
+.dogstage button.landing{transform:translate(-50%,-50%);background:#f59937;border:3px solid #fffac4;border-radius:50%;color:#552905;font-weight:bold;box-shadow:0 2px 10px #74331399,0 0 0 5px #fff7b060}
+.dogstage button.cancelAim{top:0;right:2%}
+.thrown{position:absolute;transform:translate(-50%,-50%);width:max(12px,3.6%);aspect-ratio:1;border-radius:50%;background:linear-gradient(35deg,transparent 40%,#fff5cf 40% 53%,transparent 53%),radial-gradient(at 30% 26%,#ffdcc8,#f06254 45%,#af3523);box-shadow:0 4px 4px #66301688;z-index:3}
+.thrown.starlit{background:radial-gradient(at 30% 25%,white,#ffd047 50%,#da7017);box-shadow:0 0 12px 6px #fff4ad}
+.dog[data-pose=swim]:after{content:'';position:absolute;inset:70% 19% 12%;border-radius:50%;background:linear-gradient(#a1fbffbd,#38b5dc 60%,#f9fbdf 66%,#42cede 76%);animation:ripples .65s alternate infinite}
+@keyframes ripples{to{transform:scale(.88,1.1)}}
+@media(prefers-reduced-motion:reduce){.dog[data-pose=swim]:after{animation:none}}
+.pupPanel .shelf{padding:3px 6px}
+.pupPanel .portrait{width:min(190px,23svh)}
+.prize p.bonusNote{font-size:14px;color:#225e41;font-weight:bold}
+.studio{display:block}
+.dogbar{flex-wrap:nowrap;margin:12px auto 18px;gap:8px}
+.dogbar button{flex:none;min-width:60px;border-radius:18px}
+.dogbar .meet{display:flex;flex:0 1 auto;min-width:0;gap:6px;align-items:center}
+.meet strong{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.dogbar .toss{background:linear-gradient(#6ca67b,#356646);border-color:#305638;color:white}
+@media(max-width:620px){header small{display:none}header>div:first-child{border:none;background:none;box-shadow:none;padding:0}header h1{font-size:19px;color:#4b2916;text-shadow:0 1px 3px #fff6da}header .row button{min-height:44px}.dogbar button{padding:6px 10px}.scene .supplies{padding:3px;box-shadow:0 2px 3px #48251344}.scene .supplies span{padding:4px 8px}}
+.evidence{border-collapse:collapse;width:100%;margin:12px 0;font-size:clamp(14px,3vw,17px);overflow-wrap:anywhere}.evidence caption{font-weight:bold;color:#365d50;padding:6px}.evidence th,.evidence td{border:1px solid #b5a386;text-align:center;padding:7px 3px}.evidence th{background:#e4eddb}.evidence td{background:#fffdf6}.storyText{margin:12px 0;line-height:1.8;padding:12px;background:#fff7dc;border-left:4px solid #ac753c}.atlas{background:#fff7e5;border-radius:12px;padding:8px 12px}select{max-width:100%}</style><style>
+.quickStudy{margin:10px 0 18px;line-height:1.55}
+.quickStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 18px}
+.quickStats>div{border-radius:16px;background:#f7edda;padding:14px;color:#684323}
+.quickStats>div+div{background:#e6f0df;color:#27533e}
+.quickStats strong{display:block;font-size:clamp(22px,4vw,32px)}
+.quickStudy small{font-size:15px;color:inherit}
+.quickStudy ul{padding:0;list-style:none}
+.quickStudy li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;padding:8px 0;border-bottom:1px solid #84552b32}
+.quickStudy li small{color:#386049}
+.quickStudy details{margin-top:14px}
+@media(max-width:480px){.quickStats{gap:6px}.quickStats>div{padding:10px}.quickStudy small{font-size:14px}}
+nav#nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+#nav button span,#nav button:last-child span{display:inline}
+#nav button:nth-child(3):before{content:'🏪'}
+.compact{display:grid;max-width:640px;margin:auto;gap:14px;text-align:center}
+.compact h2{margin:4px 0}.compact>button{min-height:60px;font-size:19px;overflow-wrap:anywhere}
+.units,.aisles{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:6px 0 12px}
+.aisles{grid-template-columns:repeat(3,1fr)}.units button,.aisles button{min-height:44px;padding:5px 2px;font-size:15px}
+.supplies span:nth-child(n+4):before{content:none}
+.lid .supplies{font-size:14px}.lid .supplies span{padding:4px 7px}
+@media(max-width:620px){.units{grid-template-columns:1fr 1fr}header .row{gap:5px}header .row button{padding:5px 8px;min-height:44px}.compact{padding:12px;gap:10px}.compact h2{font-size:20px}}
+@media(max-height:550px){dialog .lid{position:static}}
+</style></head><body><header><div><small>V1.1　·　家庭試用版</small><h1>我的小小世界</h1></div><div class="row"><button id="玩家一" onclick="profile('玩家一')">Birdie</button><button id="玩家二" onclick="profile('玩家二')">Jasper</button><button aria-label="家長管理" onclick="go('parent')">⚙️</button></div></header><main><nav id="nav"></nav><div id="app"></div></main><footer>V1.1 · 進度保存在這台裝置的瀏覽器，請定期在家長管理備份</footer><div id="toast" role="status"></div><input type="file" id="file" accept="application/json,.json" hidden><script src="grade5.js?v=4"></script><script src="lessons.js?v=100"></script><script src="assets/studio11.js"></script><script>
+'use strict';
+const sourceBook={"id":"tw-social-g4a-u456-v1","title":"四上社會｜家鄉探索 4～6","grade":4,"term":1,"subject":"社會","publisher":"依提供課本","year":"未標示","questions":[{"id":"k01-1","unit":4,"knowledge":"米食與族群","skillIds":["s4a-01"],"type":"match","status":"verified","prompt":"不同族群的米食攤位，請配對招牌。","options":["客家族群","原住民族","閩南族群","越南新住民"],"answer":["炒粄條","竹筒飯","碗粿","河粉"],"hint":"先找共同原料，再看各族群怎麼料理。","explanation":"這四樣都以米為原料，料理方式和風味各有特色。","source":"四上社會課本第 56–57 頁","revision":1},{"id":"k01-2","unit":4,"knowledge":"米食與族群","skillIds":["s4a-01"],"type":"choice","status":"verified","prompt":"展覽要介紹「同一食材，不同做法」，哪一組最符合？","options":["桔醬和泡菜","打拋豬肉和皮蛋","竹筒飯和碗粿"],"answer":"竹筒飯和碗粿","hint":"先找共同原料，再看各族群怎麼料理。","explanation":"竹筒飯和碗粿都是米製品，可以比較做法。","source":"四上社會課本第 56–57 頁","revision":1},{"id":"k01-3","unit":4,"knowledge":"米食與族群","skillIds":["s4a-01"],"type":"choice","status":"verified","prompt":"小安想找從越南傳入的米食，該挑哪一張食譜？","options":["粄條","碗粿","河粉"],"answer":"河粉","hint":"先找共同原料，再看各族群怎麼料理。","explanation":"三種原料都和米有關，越南米食的例子是河粉。","source":"四上社會課本第 56–57 頁","revision":1},{"id":"k02-1","unit":4,"knowledge":"飲食習慣與尊重","skillIds":["s4a-02"],"type":"choice","status":"verified","prompt":"同學不習慣皮蛋的味道，你會怎麼介紹？","options":["請對方吃完才算尊重","以班上多數人的喜好決定它好不好","說明它的特色，讓對方自己選擇"],"answer":"說明它的特色，讓對方自己選擇","hint":"想一想，自己的口味能代表所有人嗎？","explanation":"了解特色也能尊重差異，不必要求每個人喜歡同一種食物。","source":"四上社會課本第 54–57 頁","revision":1},{"id":"k02-2","unit":4,"knowledge":"飲食習慣與尊重","skillIds":["s4a-02"],"type":"match","status":"verified","prompt":"為美食小展配對解說牌。","options":["客家桔醬","泰式打拋豬肉","泡菜"],"answer":["可當沾醬","使用辛香料","醃漬食品"],"hint":"想一想，自己的口味能代表所有人嗎？","explanation":"沾醬、辛香料和醃漬方式都能形成不同風味。","source":"四上社會課本第 54–57 頁","revision":1},{"id":"k02-3","unit":4,"knowledge":"飲食習慣與尊重","skillIds":["s4a-02"],"type":"choice","status":"verified","prompt":"永和中興街有許多韓國食品店和餐館，這最能說明什麼？","options":["這條街的居民都來自韓國","當地原有的飲食已消失","可以在家鄉接觸外地飲食文化"],"answer":"可以在家鄉接觸外地飲食文化","hint":"想一想，自己的口味能代表所有人嗎？","explanation":"店家提供接觸不同飲食的機會，不能據此判定所有居民的身分。","source":"四上社會課本第 54–57 頁","revision":1},{"id":"k03-1","unit":4,"knowledge":"文化融合與創新","skillIds":["s4a-03"],"type":"choice","status":"verified","prompt":"西式漢堡改用米飯取代麵包，哪個說法最貼切？","options":["完整保留原本食譜","只改了餐點的名稱","結合不同飲食習慣而創新"],"answer":"結合不同飲食習慣而創新","hint":"分辨原樣引進和結合兩種做法的差別。","explanation":"外型保留漢堡特色，主食改成米飯，融合兩種飲食習慣。","source":"四上社會課本第 58–59 頁","revision":1},{"id":"k03-2","unit":4,"knowledge":"文化融合與創新","skillIds":["s4a-03"],"type":"classify","status":"verified","prompt":"哪些例子明確改變了原來的食材？","options":["披薩加入臭豆腐","進口原包裝韓國泡菜","娘惹糕加入在地芋頭"],"answer":["有融合改良","只看出引進","有融合改良"],"hint":"分辨原樣引進和結合兩種做法的差別。","explanation":"加入新食材看得出改良，單純進口只顯示交流。","source":"四上社會課本第 58–59 頁","revision":1},{"id":"k03-3","unit":4,"knowledge":"文化融合與創新","skillIds":["s4a-03"],"type":"choice","status":"verified","prompt":"同學說「只要原產地的人不喜歡，這道創意料理就不算融合」。他忽略了什麼？","options":["融合一定要由原產地的人製作","融合後的口味人人都要接受","融合取決於是否結合文化元素"],"answer":"融合取決於是否結合文化元素","hint":"分辨原樣引進和結合兩種做法的差別。","explanation":"文化融合看做法和元素，個人口味不能決定是否融合。","source":"四上社會課本第 58–59 頁","revision":1},{"id":"k04-1","unit":4,"knowledge":"傳統服飾與傳承","skillIds":["s4a-04"],"type":"match","status":"verified","prompt":"為服飾展的展品找到合適的介紹。","options":["客家藍衫","排灣族傳統刺繡","加入傳統圖案的現代服裝"],"answer":["耐穿且方便勞動","常見鮮豔色彩與精細圖紋","以新設計傳承文化"],"hint":"分別想想勞動需求、圖案意義和現代用途。","explanation":"服飾可能反映生活需要、族群特色或創新設計。","source":"四上社會課本第 60–62 頁","revision":1},{"id":"k04-2","unit":4,"knowledge":"傳統服飾與傳承","skillIds":["s4a-04"],"type":"choice","status":"verified","prompt":"有人想把排灣族百步蛇圖案當作普通裝飾，依課文應先了解什麼？","options":["哪一種顏料最便宜","今年最流行的圖案","圖案象徵及傳統使用身分"],"answer":"圖案象徵及傳統使用身分","hint":"分別想想勞動需求、圖案意義和現代用途。","explanation":"課文介紹百步蛇有守護意義，傳統上圖案使用有身分限制。","source":"四上社會課本第 60–62 頁","revision":1},{"id":"k04-3","unit":4,"knowledge":"傳統服飾與傳承","skillIds":["s4a-04"],"type":"choice","status":"verified","prompt":"婚禮把客家藍衫改成現代禮服，能說明哪種變化？","options":["藍衫從前就是專用婚紗","換了剪裁就無法傳承文化","保留文化特色，配合新的穿著需求"],"answer":"保留文化特色，配合新的穿著需求","hint":"分別想想勞動需求、圖案意義和現代用途。","explanation":"藍衫原本方便勞動，創意設計讓其特色出現在新場合。","source":"四上社會課本第 60–62 頁","revision":1},{"id":"k05-1","unit":4,"knowledge":"服飾與環境、信仰","skillIds":["s4a-05"],"type":"match","status":"verified","prompt":"哪項因素最能解釋課本中的穿著？","options":["越南奧黛採用輕薄布料","部分穆斯林婦女配戴頭巾","早期客家人選耐洗布料"],"answer":["天氣炎熱","宗教信仰","勞動需要"],"hint":"從穿著的理由判斷，避免只看國籍。","explanation":"氣候、信仰與工作都可能影響穿著。","source":"四上社會課本第 60–63 頁","revision":1},{"id":"k05-2","unit":4,"knowledge":"服飾與環境、信仰","skillIds":["s4a-05"],"type":"choice","status":"verified","prompt":"同學說「只要是越南人，都會因宗教規定戴頭巾」。哪裡需要修正？","options":["頭巾只與天氣有關","每個國家只能有一種服裝","國籍不能直接推論個人信仰和穿著"],"answer":"國籍不能直接推論個人信仰和穿著","hint":"從穿著的理由判斷，避免只看國籍。","explanation":"課文分別舉出信仰與越南服飾的例子，不能把兩者畫上等號。","source":"四上社會課本第 60–63 頁","revision":1},{"id":"k05-3","unit":4,"knowledge":"服飾與環境、信仰","skillIds":["s4a-05"],"type":"choice","status":"verified","prompt":"越南家庭在春節穿奧黛，客家族群在慶典穿藍衫，兩者有什麼共同點？","options":["衣服都為同一宗教設計","布料和款式完全相同","藉重要場合展現文化特色"],"answer":"藉重要場合展現文化特色","hint":"從穿著的理由判斷，避免只看國籍。","explanation":"不同服飾都能在節慶中傳承族群文化。","source":"四上社會課本第 60–63 頁","revision":1},{"id":"k06-1","unit":4,"knowledge":"語言與溝通","skillIds":["s4a-06"],"type":"choice","status":"verified","prompt":"捷運在遊客多的站增加日語、韓語廣播，最主要的目的為何？","options":["規定居民更換母語","只讓外國旅客搭車","讓更多旅客理解乘車資訊"],"answer":"讓更多旅客理解乘車資訊","hint":"分清楚保障母語和讓聽眾理解這兩個目的。","explanation":"多語廣播配合不同旅客的溝通需求。","source":"四上社會課本第 64–65 頁","revision":1},{"id":"k06-2","unit":4,"knowledge":"語言與溝通","skillIds":["s4a-06"],"type":"choice","status":"verified","prompt":"學校讓孩子學習自己族群的語言，與世界母語日有什麼共同目標？","options":["選出唯一能使用的語言","只練習國外旅行用語","鼓勵使用並保存多元語言"],"answer":"鼓勵使用並保存多元語言","hint":"分清楚保障母語和讓聽眾理解這兩個目的。","explanation":"使用與傳承母語有助減少語言消失的機會。","source":"四上社會課本第 64–65 頁","revision":1},{"id":"k06-3","unit":4,"knowledge":"語言與溝通","skillIds":["s4a-06"],"type":"choice","status":"verified","prompt":"小組有人聽不懂討論內容，怎麼做較能兼顧溝通和尊重？","options":["規定同學放學後也不能說母語","繼續用只有兩個人懂的話討論","先用大家懂的語言，再分享母語說法"],"answer":"先用大家懂的語言，再分享母語說法","hint":"分清楚保障母語和讓聽眾理解這兩個目的。","explanation":"共同語言幫助參與，分享母語也能認識文化。","source":"四上社會課本第 64–65 頁","revision":1},{"id":"k07-1","unit":4,"knowledge":"姓名與命名方式","skillIds":["s4a-07"],"type":"choice","status":"verified","prompt":"依課本的「娃郁・瓦歷斯」例子，娃郁是孩子的名字，瓦歷斯是爸爸的名字。能推論什麼？","options":["瓦歷斯一定是全家的姓氏","所有原住民族的姓名順序都一樣","有些族群會把親人的名字接在自己名字後"],"answer":"有些族群會把親人的名字接在自己名字後","hint":"看清楚例子中哪一段是自己的名字，哪一段來自家人。","explanation":"這是親子連名的例子，各族群命名習慣有差異。","source":"四上社會課本第 66–67 頁","revision":1},{"id":"k07-2","unit":4,"knowledge":"姓名與命名方式","skillIds":["s4a-07"],"type":"classify","status":"verified","prompt":"依課文判斷哪些說法有根據。","options":["漢人孩子可跟母親姓","同一家兄妹一定同姓","名字可能寄託家人祝福"],"answer":["有根據","過度推論","有根據"],"hint":"看清楚例子中哪一段是自己的名字，哪一段來自家人。","explanation":"孩子可以從父姓或母姓，名字可能含有家人的期許。","source":"四上社會課本第 66–67 頁","revision":1},{"id":"k07-3","unit":4,"knowledge":"姓名與命名方式","skillIds":["s4a-07"],"type":"choice","status":"verified","prompt":"活動規定「名字有『山』字才可參加」。林小山改名為林向海，哪部分保留不變？","options":["名字「小山」","完整姓名","姓氏「林」"],"answer":"姓氏「林」","hint":"看清楚例子中哪一段是自己的名字，哪一段來自家人。","explanation":"這個例子中更換的是名字，前面的姓氏沒有變。","source":"四上社會課本第 66–67 頁","revision":1},{"id":"k08-1","unit":5,"knowledge":"節日與曆法","skillIds":["s4a-08"],"type":"match","status":"verified","prompt":"替節慶月曆填上正確日期。","options":["元宵節","端午節","中秋節","清明節"],"answer":["農曆正月十五","農曆五月初五","農曆八月十五","國曆四月上旬"],"hint":"先看國曆或農曆，再核對月和日。","explanation":"清明看國曆四月上旬，另外三個節日依農曆日期。","source":"四上社會課本第 70–73 頁","revision":1},{"id":"k08-2","unit":5,"knowledge":"節日與曆法","skillIds":["s4a-08"],"type":"choice","status":"verified","prompt":"展板上哪個地方需要改正？","options":["元宵節又稱小過年","清明節常祭拜祖先","端午節固定在國曆五月五日"],"answer":"端午節固定在國曆五月五日","hint":"先看國曆或農曆，再核對月和日。","explanation":"端午節是農曆五月初五，換成國曆每年可能不同。","source":"四上社會課本第 70–73 頁","revision":1},{"id":"k08-3","unit":5,"knowledge":"節日與曆法","skillIds":["s4a-08"],"type":"order","status":"verified","prompt":"從同一個農曆年正月初一開始，依序排列節日。","options":["元宵節","端午節","中秋節","春節"],"answer":["春節","元宵節","端午節","中秋節"],"hint":"先看國曆或農曆，再核對月和日。","explanation":"依序是正月初一、正月十五、五月初五和八月十五。","source":"四上社會課本第 70–73 頁","revision":1},{"id":"k09-1","unit":5,"knowledge":"漢人節慶與習俗","skillIds":["s4a-09"],"type":"match","status":"verified","prompt":"請替活動找到最相符的節日。","options":["一家人吃年夜飯","提燈籠吃元宵","掃墓吃潤餅","划龍舟掛艾草"],"answer":["除夕","元宵節","清明節","端午節"],"hint":"先想活動的目的，例如迎新、追思或團圓。","explanation":"年夜飯在農曆年的最後一天，另外三項分別對應元宵、清明和端午。","source":"四上社會課本第 70–73 頁","revision":1},{"id":"k09-2","unit":5,"knowledge":"漢人節慶與習俗","skillIds":["s4a-09"],"type":"choice","status":"verified","prompt":"一家人中秋賞月，還邀鄰居一起烤肉。哪個觀察最恰當？","options":["烤肉表示不再重視團圓","賞月是端午節的主要活動","團聚意義延續，也發展出新習慣"],"answer":"團聚意義延續，也發展出新習慣","hint":"先想活動的目的，例如迎新、追思或團圓。","explanation":"中秋重視團圓，習俗也會隨時代改變。","source":"四上社會課本第 70–73 頁","revision":1},{"id":"k09-3","unit":5,"knowledge":"漢人節慶與習俗","skillIds":["s4a-09"],"type":"choice","status":"verified","prompt":"清明節有家庭改用線上方式祭祖，哪一項最能說明延續的部分？","options":["一定要回到同一座墓園","改成慶祝新年","追念祖先並表達感恩"],"answer":"追念祖先並表達感恩","hint":"先想活動的目的，例如迎新、追思或團圓。","explanation":"方式可以改變，追思與感恩仍然延續。","source":"四上社會課本第 70–73 頁","revision":1},{"id":"k10-1","unit":5,"knowledge":"原住民族祭典","skillIds":["s4a-10"],"type":"match","status":"verified","prompt":"根據課本，將祭典線索配對。","options":["祖靈籃與女祭司","小米收穫後跳豐年舞","以小米播種祭作為歲時祭儀的開始"],"answer":["邵族祖靈祭","阿美族豐年祭","許多原住民族的例子"],"hint":"留意祭典為了感謝誰，和生活中的什麼事有關。","explanation":"邵族敬祖靈，阿美族慶豐收，小米也和許多族群的祭儀有關。","source":"四上社會課本第 71、74–75 頁","revision":1},{"id":"k10-2","unit":5,"knowledge":"原住民族祭典","skillIds":["s4a-10"],"type":"choice","status":"verified","prompt":"邵族祖靈祭和阿美族豐年祭都能代表什麼？","options":["固定在農曆正月初一","都由同一位女祭司主持","各自族群迎接新年的重要時刻"],"answer":"各自族群迎接新年的重要時刻","hint":"留意祭典為了感謝誰，和生活中的什麼事有關。","explanation":"兩者都有新年的意義，但時間、主持人與儀式有差別。","source":"四上社會課本第 71、74–75 頁","revision":1},{"id":"k10-3","unit":5,"knowledge":"原住民族祭典","skillIds":["s4a-10"],"type":"choice","status":"verified","prompt":"訪談提到國曆七到九月、感謝五穀豐收、頭目主祭。最符合哪個例子？","options":["邵族祖靈祭","漢人清明節","阿美族豐年祭"],"answer":"阿美族豐年祭","hint":"留意祭典為了感謝誰，和生活中的什麼事有關。","explanation":"綜合豐收和頭目主祭兩項線索可辨認豐年祭，不能只看九月。","source":"四上社會課本第 71、74–75 頁","revision":1},{"id":"k11-1","unit":5,"knowledge":"跨文化節日","skillIds":["s4a-11"],"type":"match","status":"verified","prompt":"把節日和它的由來配對。","options":["西方耶誕節","泰國、緬甸潑水節","漢人春節"],"answer":["慶祝耶穌誕生","四月中旬迎接傳統新年","農曆正月初一迎新"],"hint":"對照月份、地區和祝福方式。","explanation":"不同文化的節日可能意義相近，日期卻不相同。","source":"四上社會課本第 76–77 頁","revision":1},{"id":"k11-2","unit":5,"knowledge":"跨文化節日","skillIds":["s4a-11"],"type":"choice","status":"verified","prompt":"有人寫「耶誕節以互相潑水洗去壞運氣」。哪一點混淆了？","options":["耶誕節應該在四月中旬","潑水節和迎新沒有關係","把潑水節的習俗放到耶誕節"],"answer":"把潑水節的習俗放到耶誕節","hint":"對照月份、地區和祝福方式。","explanation":"潑水祝福是泰國、緬甸等地迎新的習俗。","source":"四上社會課本第 76–77 頁","revision":1},{"id":"k11-3","unit":5,"knowledge":"跨文化節日","skillIds":["s4a-11"],"type":"choice","status":"verified","prompt":"臺灣舉辦潑水節，新住民和在地居民一同參與，可能有什麼意義？","options":["參加者都要改用同一種曆法","原有的節慶從此消失","紓解思鄉之情，也能彼此認識"],"answer":"紓解思鄉之情，也能彼此認識","hint":"對照月份、地區和祝福方式。","explanation":"活動可以連結故鄉記憶，也讓其他居民體驗多元文化。","source":"四上社會課本第 76–77 頁","revision":1},{"id":"k12-1","unit":5,"knowledge":"國家與不同角色的節日","skillIds":["s4a-12"],"type":"match","status":"verified","prompt":"請替班級行事曆配對。","options":["開國紀念日","國慶日","父親節","教師節"],"answer":["國曆一月一日","國曆十月十日","國曆八月八日","國曆九月二十八日"],"hint":"元旦和國慶日不同，另留意每年星期會變動的日期。","explanation":"元旦是開國紀念日，十月十日是國慶日，後兩項是感謝不同角色。","source":"四上社會課本第 78–79 頁","revision":1},{"id":"k12-2","unit":5,"knowledge":"國家與不同角色的節日","skillIds":["s4a-12"],"type":"choice","status":"verified","prompt":"假設五月一日是星期日，依臺灣的母親節訂法，當年母親節是哪天？","options":["五月一日","五月十五日","五月八日"],"answer":"五月八日","hint":"元旦和國慶日不同，另留意每年星期會變動的日期。","explanation":"五月第一個星期日是一日，往後七天才是第二個星期日。","source":"四上社會課本第 78–79 頁","revision":1},{"id":"k12-3","unit":5,"knowledge":"國家與不同角色的節日","skillIds":["s4a-12"],"type":"classify","status":"verified","prompt":"依課本的分類整理節日。","options":["元旦","母親節","國慶日","教師節"],"answer":["國家紀念","感謝不同角色","國家紀念","感謝不同角色"],"hint":"元旦和國慶日不同，另留意每年星期會變動的日期。","explanation":"國家紀念日讓人了解歷史，另一些節日用來感謝特定角色的付出。","source":"四上社會課本第 78–79 頁","revision":1},{"id":"k13-1","unit":5,"knowledge":"地方節慶與圖表","skillIds":["s4a-13"],"type":"match","status":"verified","prompt":"請配對兩地節慶和在地特色。","options":["雲林國際偶戲節","嘉義阿里山櫻花季"],"answer":["布袋戲文化深厚","山區涼爽適合櫻花生長"],"hint":"想一想地方的自然條件和傳統技藝有什麼不同。","explanation":"地方節慶可以從文化技藝或自然景觀發展。","source":"四上社會課本第 80–81 頁","revision":1},{"id":"k13-2","unit":5,"knowledge":"地方節慶與圖表","skillIds":["s4a-13"],"type":"choice","status":"verified","prompt":"阿里山月均溫圖顯示，一月約 7°C、七月約 15°C。只根據這兩筆資料能確定什麼？","options":["七月的遊客一定比較多","一月每天都是 7°C","七月平均氣溫比一月高"],"answer":"七月平均氣溫比一月高","hint":"想一想地方的自然條件和傳統技藝有什麼不同。","explanation":"平均氣溫可以比較月份，不能代表每一天或直接證明遊客數量。","source":"四上社會課本第 80–81 頁","revision":1},{"id":"k13-3","unit":5,"knowledge":"地方節慶與圖表","skillIds":["s4a-13"],"type":"choice","status":"verified","prompt":"想看以手掌和手指操偶的表演，哪個計畫最符合課本介紹？","options":["三月到阿里山看櫻花","四月參加潑水節","九月底到十月中旬去雲林"],"answer":"九月底到十月中旬去雲林","hint":"想一想地方的自然條件和傳統技藝有什麼不同。","explanation":"布袋戲又稱掌中戲，是雲林國際偶戲節的特色。","source":"四上社會課本第 80–81 頁","revision":1},{"id":"k14-1","unit":5,"knowledge":"新生與成年","skillIds":["s4a-14"],"type":"order","status":"verified","prompt":"依孩子成長的先後排列課本中的禮俗。","options":["收涎","抓週","做十六歲","滿月"],"answer":["滿月","收涎","抓週","做十六歲"],"hint":"先分清月齡、周歲以及成年禮的意義。","explanation":"先滿一個月，再於四個月大收涎，滿周歲抓週，做十六歲屬成年禮。","source":"四上社會課本第 82–83 頁","revision":1},{"id":"k14-2","unit":5,"knowledge":"新生與成年","skillIds":["s4a-14"],"type":"choice","status":"verified","prompt":"小寶寶滿四個月，親人用餅乾為他祝福。這是什麼禮俗？","options":["抓週","成年禮","收涎"],"answer":"收涎","hint":"先分清月齡、周歲以及成年禮的意義。","explanation":"四個月收涎寄託快快長大的祝福，抓週是在滿周歲。","source":"四上社會課本第 82–83 頁","revision":1},{"id":"k14-3","unit":5,"knowledge":"新生與成年","skillIds":["s4a-14"],"type":"choice","status":"verified","prompt":"有些漢人青少年鑽七娘媽亭，阿美族青少年參加賽跑等訓練。兩者共同的意義是什麼？","options":["紀念剛出生的嬰兒","感謝農作物豐收","祝福成長並學習承擔責任"],"answer":"祝福成長並學習承擔責任","hint":"先分清月齡、周歲以及成年禮的意義。","explanation":"儀式不同，都與青少年走向成年有關。","source":"四上社會課本第 82–83 頁","revision":1},{"id":"k15-1","unit":5,"knowledge":"婚嫁禮俗","skillIds":["s4a-15"],"type":"match","status":"verified","prompt":"依課文配對婚禮儀式與意義。","options":["漢人婚禮敬茶","新娘下車前輕摸橘子或蘋果","魯凱族新郎抱起新娘"],"answer":["認識親友並表達感謝","吉利平安","有能力負擔重任"],"hint":"注意誰做了什麼，以及儀式想傳達的祝福。","explanation":"敬茶、摸水果與勇士禮讚傳達的意義不同。","source":"四上社會課本第 84–85 頁","revision":1},{"id":"k15-2","unit":5,"knowledge":"婚嫁禮俗","skillIds":["s4a-15"],"type":"choice","status":"verified","prompt":"一張介紹卡寫「魯凱族新娘抱起新郎，稱為勇士禮讚」。應如何修正？","options":["改成漢人的敬茶儀式","改成新娘滿周歲的活動","將新郎與新娘的角色對調"],"answer":"將新郎與新娘的角色對調","hint":"注意誰做了什麼，以及儀式想傳達的祝福。","explanation":"課文中的勇士禮讚由新郎抱起新娘，象徵能負擔重任。","source":"四上社會課本第 84–85 頁","revision":1},{"id":"k15-3","unit":5,"knowledge":"婚嫁禮俗","skillIds":["s4a-15"],"type":"choice","status":"verified","prompt":"參加不同族群的婚禮，遇到不熟悉的盪鞦韆儀式，怎麼做比較合適？","options":["看見鞦韆就直接上去玩","請主人依自己家裡的方式改辦","先詢問主人禮俗和參與規定"],"answer":"先詢問主人禮俗和參與規定","hint":"注意誰做了什麼，以及儀式想傳達的祝福。","explanation":"魯凱族婚禮盪鞦韆有祝福意義，參與時要尊重主人的規定。","source":"四上社會課本第 84–85 頁","revision":1},{"id":"k16-1","unit":6,"knowledge":"蒐集家鄉資料","skillIds":["s4a-16"],"type":"match","status":"verified","prompt":"為各項調查任務選擇合適方法。","options":["看廟門今天的樣子","聽長輩回憶早年的河水","閱讀圖書館的地方誌"],"answer":["實地走訪","訪問長輩","查閱書籍"],"hint":"從想知道的事情，決定哪種方法能取得直接線索。","explanation":"觀察現況、聽取回憶和查找文獻提供不同種類的資料。","source":"四上社會課本第 86–90 頁","revision":1},{"id":"k16-2","unit":6,"knowledge":"蒐集家鄉資料","skillIds":["s4a-16"],"type":"choice","status":"verified","prompt":"網頁說老街已改名，家人卻仍叫舊名。怎樣調查能了解兩種叫法？","options":["只保留搜尋結果第一筆","直接把兩個地名當成兩條不同街道","比對新舊地圖並請居民說明"],"answer":"比對新舊地圖並請居民說明","hint":"從想知道的事情，決定哪種方法能取得直接線索。","explanation":"不同年代可能有不同稱呼，交叉比對資料有助釐清。","source":"四上社會課本第 86–90 頁","revision":1},{"id":"k16-3","unit":6,"knowledge":"蒐集家鄉資料","skillIds":["s4a-16"],"type":"choice","status":"verified","prompt":"同學想知道苦楝樹果實成熟時是否有鳥群聚集，哪項紀錄最能回答問題？","options":["附近廟宇的建造年代","訪問同學最喜歡的樹種","不同日期的果實狀況和鳥群觀察表"],"answer":"不同日期的果實狀況和鳥群觀察表","hint":"從想知道的事情，決定哪種方法能取得直接線索。","explanation":"觀察資料應直接對應果實與鳥群兩項線索。","source":"四上社會課本第 86–90 頁","revision":1},{"id":"k17-1","unit":6,"knowledge":"訪問準備","skillIds":["s4a-17"],"type":"classify","status":"verified","prompt":"整理訪問清單，區分訪談內容和記錄工具。","options":["地名怎麼來的","筆記本","家鄉有哪些人物故事","錄音設備"],"answer":["訪談問題","記錄工具","訪談問題","記錄工具"],"hint":"把聯絡對象、問題、時間、地點和工具分開看。","explanation":"問題用來了解故事，筆記本和設備用來保留資料。","source":"四上社會課本第 90–91 頁","revision":1},{"id":"k17-2","unit":6,"knowledge":"訪問準備","skillIds":["s4a-17"],"type":"choice","status":"verified","prompt":"小組已決定訪問題目和時間，卻沒問里長是否方便。下一步應該怎麼做？","options":["直接到里長家等待","先寫好里長可能的回答當成訪問結果","說明身分、目的、時間和地點，確認意願"],"answer":"說明身分、目的、時間和地點，確認意願","hint":"把聯絡對象、問題、時間、地點和工具分開看。","explanation":"先聯繫並取得對方同意，才算完成邀約。","source":"四上社會課本第 90–91 頁","revision":1},{"id":"k17-3","unit":6,"knowledge":"訪問準備","skillIds":["s4a-17"],"type":"choice","status":"verified","prompt":"要了解地名由來，哪個問法最能讓長輩分享具體故事？","options":["您覺得這個地名好聽嗎？","您今天是走路來的嗎？","您記得這個名字怎麼來的嗎？能說說當時的情形嗎？"],"answer":"您記得這個名字怎麼來的嗎？能說說當時的情形嗎？","hint":"把聯絡對象、問題、時間、地點和工具分開看。","explanation":"開放式問題能引出細節，內容也要扣緊調查主題。","source":"四上社會課本第 90–91 頁","revision":1},{"id":"k18-1","unit":6,"knowledge":"篩選與標示來源","skillIds":["s4a-18"],"type":"choice","status":"verified","prompt":"主題是「校園旁老廟的故事」，版面只剩一格。哪份資料最合適？","options":["沒有地點的網路怪談","外縣市熱門商店排行","註明訪問日期的老廟建築故事"],"answer":"註明訪問日期的老廟建築故事","hint":"先想主題，再想讀者能否找到根據。","explanation":"優先保留和主題相關、重要且能交代來源的資料。","source":"四上社會課本第 92–93 頁","revision":1},{"id":"k18-2","unit":6,"knowledge":"篩選與標示來源","skillIds":["s4a-18"],"type":"choice","status":"verified","prompt":"同學把網路照片和訪問資料放上地圖，哪一項還需要做？","options":["只有文字才標來源","照片縮小就不用標示","分別標示照片和資料的來源"],"answer":"分別標示照片和資料的來源","hint":"先想主題，再想讀者能否找到根據。","explanation":"圖片和文字都應交代出處，方便讀者查找。","source":"四上社會課本第 92–93 頁","revision":1},{"id":"k18-3","unit":6,"knowledge":"篩選與標示來源","skillIds":["s4a-18"],"type":"choice","status":"verified","prompt":"故事太長，把路名都蓋住了。哪種調整能保留故事和位置的關係？","options":["把路名全部刪除","所有故事一起放在角落且不標記","地圖標編號，旁邊放相同編號的說明"],"answer":"地圖標編號，旁邊放相同編號的說明","hint":"先想主題，再想讀者能否找到根據。","explanation":"編號能連結地點與說明，讓地圖保持清楚。","source":"四上社會課本第 92–93 頁","revision":1},{"id":"k19-1","unit":6,"knowledge":"故事地圖與方位","skillIds":["s4a-19"],"type":"order","status":"verified","prompt":"依課本的故事地圖製作流程排序。","options":["畫出主要道路並標路名","加入重要地點","放上對應的故事","檢查地圖","決定範圍和方位"],"answer":["決定範圍和方位","畫出主要道路並標路名","加入重要地點","放上對應的故事","檢查地圖"],"hint":"先定範圍與方向，再用道路和地點定位。","explanation":"先建立位置依據，再安放故事，最後檢查是否清楚完整。","source":"四上社會課本第 94–95 頁","revision":1},{"id":"k19-2","unit":6,"knowledge":"故事地圖與方位","skillIds":["s4a-19"],"type":"choice","status":"verified","prompt":"地圖上北方朝上，廟在學校正左方。從學校往廟走，要往哪裡？","options":["東方","南方","西方"],"answer":"西方","hint":"先定範圍與方向，再用道路和地點定位。","explanation":"北方朝上時，左西右東，下方是南方。","source":"四上社會課本第 94–95 頁","revision":1},{"id":"k19-3","unit":6,"knowledge":"故事地圖與方位","skillIds":["s4a-19"],"type":"choice","status":"verified","prompt":"故事卡清楚、道路有標名，遊客卻看不出哪邊是北方。應補上什麼？","options":["更多建築照片","故事的作者姓名","方位標示"],"answer":"方位標示","hint":"先定範圍與方向，再用道路和地點定位。","explanation":"方位標示提供方向依據，照片和署名不能代替。","source":"四上社會課本第 94–95 頁","revision":1},{"id":"k20-1","unit":6,"knowledge":"導覽與分享","skillIds":["s4a-20"],"type":"match","status":"verified","prompt":"替不同聽眾安排分享方式。","options":["外縣市親友想隨時重看","下課經過公布欄的同學","希望沿著路線邊走邊聽的居民"],"answer":["錄製網路導覽","張貼故事地圖","實地帶隊導覽"],"hint":"想一想聽眾能否到現場，是否需要解說。","explanation":"分享方式要配合地點、時間和聽眾的需求。","source":"四上社會課本第 95–97 頁","revision":1},{"id":"k20-2","unit":6,"knowledge":"導覽與分享","skillIds":["s4a-20"],"type":"choice","status":"verified","prompt":"五個班都想聽解說，但每班空堂不同。哪種做法最符合需求？","options":["只挑一班說明就結束","把所有班都約在不方便的同一時段","協調時段，安排組員輪流到各班說明"],"answer":"協調時段，安排組員輪流到各班說明","hint":"想一想聽眾能否到現場，是否需要解說。","explanation":"分時輪流解說能讓不同班級有機會參與。","source":"四上社會課本第 95–97 頁","revision":1},{"id":"k20-3","unit":6,"knowledge":"導覽與分享","skillIds":["s4a-20"],"type":"choice","status":"verified","prompt":"實地導覽前試走，發現地圖上的廟宇故事貼到學校旁邊。最先應該修正什麼？","options":["更換故事的字體顏色","增加導覽影片的音量","核對地點後把故事移回廟的位置"],"answer":"核對地點後把故事移回廟的位置","hint":"想一想聽眾能否到現場，是否需要解說。","explanation":"導覽要讓故事和景點相互對應，先確認位置再分享。","source":"四上社會課本第 95–97 頁","revision":1},{"id":"k01-4","unit":4,"knowledge":"米食與族群","skillIds":["s4a-01"],"type":"choice","status":"verified","prompt":"判斷對錯：同樣是用米做的料理，風味和作法仍可能不同。","options":["對","錯"],"answer":"對","hint":"先找共同原料，再看各族群怎麼料理。","explanation":"炒粄條和竹筒飯都用到米，但製作方式不同。","source":"四上社會課本第 56–57 頁","revision":1},{"id":"k03-4","unit":4,"knowledge":"文化融合與創新","skillIds":["s4a-03"],"type":"choice","status":"verified","prompt":"市集的小卡寫著「外婆保留家鄉糕點的蒸法，把原來的餡改成臺灣芋泥」。哪個細節最能證明文化融合？","options":["傳統蒸法配上在地餡料","攤位在市集裡","是由外婆製作"],"answer":"傳統蒸法配上在地餡料","hint":"分辨原樣引進和結合兩種做法的差別。","explanation":"同時保留原本技法、採用在地材料，才是融合的關鍵。","source":"四上社會課本第 58–59 頁","revision":1},{"id":"k08-4","unit":5,"knowledge":"節日與曆法","skillIds":["s4a-08"],"type":"choice","status":"verified","prompt":"判斷對錯：元宵與中秋都在農曆十五日，因此也在同一個月。","options":["對","錯"],"answer":"錯","hint":"先看國曆或農曆，再核對月和日。","explanation":"元宵在正月，中秋在八月。","source":"四上社會課本第 70–73 頁","revision":1},{"id":"k09-4","unit":5,"knowledge":"漢人節慶與習俗","skillIds":["s4a-09"],"type":"choice","status":"verified","prompt":"日記寫著「昨晚全家吃年夜飯，今天一早到廟裡祈福，接著向親友拜年。」依文意，今天最可能是哪一天？","options":["農曆正月初一","農曆正月十五","國曆一月一日"],"answer":"農曆正月初一","hint":"先想活動的目的，例如迎新、追思或團圓。","explanation":"年夜飯是除夕的線索，隔天就是農曆新年的第一天。","source":"四上社會課本第 70–73 頁","revision":1},{"id":"k17-4","unit":6,"knowledge":"訪問準備","skillIds":["s4a-17"],"type":"choice","status":"verified","prompt":"小青留言「請您明天下午來學校受訪。」對方問「哪一班？幾點？想聊什麼？」怎麼補充最完整？","options":["四年甲班，下午兩點在教室，想請教地名由來","我們有帶紙筆和相機","我們有五位同學，人都很親切"],"answer":"四年甲班，下午兩點在教室，想請教地名由來","hint":"把聯絡對象、問題、時間、地點和工具分開看。","explanation":"對方需要明確的班級、時間、地點與主題。","source":"四上社會課本第 90–91 頁","revision":1},{"id":"k19-4","unit":6,"knowledge":"故事地圖與方位","skillIds":["s4a-19"],"type":"choice","status":"verified","prompt":"判斷對錯：故事地圖有路名和故事，就算看不出北方也已經符合課本所有檢查項目。","options":["對","錯"],"answer":"錯","hint":"先定範圍與方向，再用道路和地點定位。","explanation":"能看出北方也是故事地圖的檢查項目。","source":"四上社會課本第 94–95 頁","revision":1}]};
+const book=termReview(completeFour(reviewed(extend30(sourceBook)))),fifthReviewed=termReview(semesterFive(reviewed(fifth)))
+// Store assignments in metadata, independently of both game inventories.
+const people=['玩家一','玩家二']
+// Stable storage keys keep old saves and backups compatible.
+function playerLabel(key){return key==='玩家一'?'Birdie':key==='玩家二'?'Jasper':esc(key)}
+function course(s,n){
+ const cached=s.courses?.[n], grade=cached?.grade??(n==='玩家一'?4:5)
+ const active=s.active===n
+ const settings=active?s.settings:cached?.settings
+ const match=s.packs.find(a=>a.id===settings?.pack&&Number(a.grade)===grade)
+ return {grade,settings:match?settings:{pack:'',units:[]},disabled:active?s.disabled:cached?.disabled||[]}
+}
+function courses(s){
+ return Object.fromEntries(people.map(n=>[n,course(s,n)]))
+}
+function assign(s,n){
+ const c=s.courses[n]
+ s.active=n;s.settings=structuredClone(c.settings);s.disabled=[...c.disabled]
+}
+function loadCourse(s){
+ if(!people.includes(s.active))throw Error('未知玩家')
+ if(!s.courses){
+  // Older backups used a single shared range. Preserve it for the matching grade only.
+  s.courses={}
+  for(const n of people){
+   const grade=n==='玩家一'?4:5
+   const ok=s.packs.some(p=>p.id===s.settings.pack&&+p.grade===grade)
+   s.courses[n]={grade,settings:ok?s.settings:{pack:'',units:[]},disabled:[...s.disabled]}
+  }
+ }
+ for(const n of people){
+  const c=s.courses[n]
+  if(!c||![4,5].includes(c.grade)||!Array.isArray(c.disabled)||c.disabled.some(x=>typeof x!=='string')||!Array.isArray(c.settings?.units)||!c.settings.units.every(Number.isInteger)||c.settings.pack!==''&&!s.packs.some(p=>p.id===c.settings.pack&&+p.grade===c.grade))throw Error('個人教材設定有誤')
+ }
+ expandFifth(s)
+ assign(s,s.active)
+ return s
+}
+function currentBook(){return gradeNow()===5?fifthReviewed:book}
+function unitLabel(u){return gradeNow()===5?({3:'開港通商',4:'土地與環境',5:'製作小書'})[u]:unitNames[u]}
+function bookUnits(){return gradeNow()===5?[3,4,5]:[4,5,6]}
+function gradeNow(){return course(state,state.active).grade}
+function fitsGrade(p){return p&&Number(p.grade)===gradeNow()}
+function currentPack(){return state.packs.find(a=>a.id===state.settings.pack&&fitsGrade(a))}
+function changeGrade(g){
+ if(busy||![4,5].includes(g)||g===gradeNow())return
+ const next=state.packs.find(a=>+a.grade===g&&a.id!==demo.id)||state.packs.find(a=>+a.grade===g)
+ state.courses=courses(state)
+ state.courses[state.active].grade=g
+ state.settings={pack:next?.id||'',units:[...new Set((next?.questions||[]).map(q=>q.unit))]}
+ quiz=feedback=null
+ return commit()
+}
+function gradePicker(){
+ return `<h2>${playerLabel(state.active)} · 教材設定</h2><div class="row">${[4,5].map(g=>`<button class="${gradeNow()===g?'active':''}" aria-pressed="${g===gradeNow()}" onclick="changeGrade(${g})">${g} 年級</button>`).join('')}</div><p>切換上方玩家可設定另一位孩子。年級、範圍和停用題各自保存，變更年級保留歷史。</p>`
+}
+function otherMenu(){
+ const pack=currentPack()
+ return `<section class="panel"><h2>${playerLabel(state.active)} · ${gradeNow()} 年級</h2>${pack?`<p>${esc(pack.title)} · 單元 ${state.settings.units.join('、')||'尚未選取'}</p><div class="row"><button class="primary" onclick="start('daily')">每日挑戰</button><button onclick="start('wrong')">錯題重練</button><button onclick="start('exam')">實力挑戰</button><button onclick="go('records')">學習報告</button></div>`:'<p>這個年級還沒有指定教材。請家長匯入對應年級的題庫。</p>'}<button onclick="go('parent')">家長管理</button></section>`
+}
+function courseEvents(){return currentPack()?P().history.filter(e=>e.key.startsWith(state.settings.pack+'/')):[]}
+function visual(q){
+ if(q.pack!==currentBook().id)return ''
+ if(q.diagram)return picture5(q)
+ const a=q.grid
+ return (a?`<table class="evidence"><caption>${a[0].length===4?'街區示意圖':'線索表'}</caption>${a.map((r,i)=>'<tr>'+r.map((cell,j)=>i&&j?'<td>'+esc(cell)+'</td>':'<th>'+esc(cell)+'</th>').join('')+'</tr>').join('')}</table>`:'')+(q.text?'<blockquote class="storyText">'+esc(q.text)+'</blockquote>':'')
+}
+function mapReport(){
+ const past=courseEvents().filter(e=>e.mode!=='exam'&&!state.disabled.includes(e.key))
+ return `<details class="atlas"><summary>教材知識地圖 · ${gradeNow()===5?new Set(fifthReviewed.questions.map(q=>q.focus)).size:43} 個細項</summary><p>下表只統計細項練習。選錯的答案是複習線索，還要換題確認。</p>${bookUnits().map(u=>'<h3>'+unitLabel(u)+'</h3>'+[...new Set(currentBook().questions.filter(q=>q.unit===u&&q.focus).map(q=>q.focus))].map(f=>{
+ const qs=currentBook().questions.filter(q=>q.focus===f)
+ const keys=new Set(qs.map(q=>currentBook().id+'/'+q.id))
+ const events=past.filter(e=>keys.has(e.key))
+ const last=events.at(-1), miss=events.filter(e=>!e.correct).at(-1)
+ const q=miss&&qs.find(x=>currentBook().id+'/'+x.id===miss.key)
+ return `<details><summary>${esc(f)} · ${!last?'待練習':!last.correct?'待加強':last.hints?'提示後答對':'獨立答對'}</summary><p>${esc(qs[0].source)} · ${qs.length} 題</p>${q?`<p>上次錯選「${esc(miss.answer)}」<br>${esc(q.analysis[miss.answer]||q.explanation)}</p>`:''}<p>${esc(qs[0].hint)}</p><button onclick="focusDrill('${qs[0].id}')">換題練習</button></details>`
+ }).join('')).join('')}</details>`
+}
+function focusDrill(id){
+ const f=currentBook().questions.find(q=>q.id===id)?.focus
+ const qs=activeQ('daily').filter(q=>q.focus===f)
+ if(!qs.length)return toast('請確認單元範圍和停用設定')
+ const last=courseEvents().filter(e=>qs.some(q=>q.key===e.key)).at(-1)
+ tab='learn';start('daily',[qs.find(q=>q.key!==last?.key)||qs[0]])
+}
+
+const unitNames={4:'多元文化',5:'節慶與禮俗',6:'家鄉故事導覽員'}
+function specialPractice(kind){
+ const pool=activeQ('daily').filter(q=>kind==='read'?q.text:q.grid||q.diagram)
+ if(!pool.length)return toast('所選單元沒有這類練習')
+ const last=new Map(courseEvents().map(e=>[e.key,e.time]))
+ const pick=shuffle(pool).sort((a,b)=>(last.get(a.key)||'').localeCompare(last.get(b.key)||''))[0]
+ const set=pool.filter(q=>kind==='read'?q.text===pick.text:pick.diagram?q.diagram?.kind===pick.diagram.kind:JSON.stringify(q.grid)===JSON.stringify(pick.grid))
+ start('daily',set.concat(shuffle(pool.filter(q=>!set.includes(q)))).sort((a,b)=>Number(last.has(a.key))-Number(last.has(b.key))).slice(0,2))
+}
+function usingBook(){return state.settings.pack===currentBook().id}
+async function useBook(unit=0){
+ if(busy||!committed)return
+ const existing=state.packs.find(p=>p.id===currentBook().id)
+ if(existing&&canonical(existing)!==canonical(gradeNow()===5?fifth:sourceBook))return toast('同名教材內容不同，已保留原資料')
+ if(!existing)state.packs.push(structuredClone(validatePack(gradeNow()===5?fifth:sourceBook)))
+ state.settings={pack:currentBook().id,units:unit?[unit]:bookUnits()}
+ quiz=feedback=null
+ await commit()
+}
+function studyMenu(){
+ const pool=usingBook()?activeQ('daily'):[]
+ const stats=missionState(pool)
+ const dog=esc(pupInfo().name)
+ const units=state.settings.units
+ if(!usingBook())return '<button onclick="useBook()">開始'+(gradeNow()===5?'五':'四')+'上社會</button>'
+ const n=drawSet(pool,false).length
+ return `<section class="panel study compact"><h2>${gradeNow()===5?'五上社會 · 看見臺灣':'四上社會 · 家鄉探索'}</h2>
+ <div class="units">${[0,...bookUnits()].map(u=>{
+ const on=u?units.length===1&&units.includes(u):units.length===bookUnits().length
+ return `<button class="${on?'active':''}" aria-pressed="${on}" onclick="useBook(${u})">${u?u+' '+unitLabel(u):'全部'}</button>`}).join('')}</div>
+ <button class="primary" ${n?'':'disabled'} onclick="start('daily')">🧭 日常探險 · ${n} 題</button>
+ <button ${pool.length?'':'disabled'} onclick="start('exam')">🏆 模擬考 · ${Math.min(20,pool.length)} 題</button>
+ <button ${stats.due.length?'':'disabled'} onclick="start('wrong')">🐾 ${dog}的求助任務 · ${stats.due.length?Math.min(5,stats.due.length)+' 題':stats.pending.length?'明天再來':'0 題'}</button></section>`
+
+}
+// Taipei calendar days. A prompted retry and the original miss are one practice.
+const studyDay=86400000, taipeiOffset=8*3600000
+function dayIndex(time){return Math.floor((Date.parse(time)+taipeiOffset)/studyDay)}
+function skillPlan(events,clock){
+ const ordered=events.slice().sort((a,b)=>Date.parse(a.time)-Date.parse(b.time)||a.hints-b.hints)
+ const attempts=new Map()
+ for(const e of ordered)attempts.set(JSON.stringify([e.sessionId,e.key]),e)
+ const trials=[...attempts.values()],last=trials.at(-1)
+ if(!last)return {level:'尚未練習',count:0,due:0,rank:2,priority:0}
+ const needsHelp=e=>!e.correct||e.hints>0
+ const clean=trials.slice(trials.findLastIndex(needsHelp)+1)
+ const days=new Set(clean.map(e=>dayIndex(e.time))).size
+ const varied=new Set(clean.map(e=>e.key)).size>=2
+ const stable=clean.length>=3&&days>=2&&varied
+ const level=!last.correct?'待加強':last.hints?'需要提示':stable?'穩定掌握':'初步掌握'
+ const gap=stable?(days>=4?14:7):days>=2&&varied?3:1
+ const due=(dayIndex(last.time)+gap)*studyDay-taipeiOffset
+ const rank=needsHelp(last)?0:due<=clock?1:stable?4:3
+ const difficulty=trials.slice(-4).reduce((sum,e)=>sum+(!e.correct?3:e.hints?2:0),0)
+ const overdue=Math.max(0,Math.floor((clock-due)/studyDay)+1)
+ const priority=rank<2?difficulty+overdue+(last.correct?0:2):-due/studyDay
+ return {last,level,count:clean.length,due,rank,priority}
+}
+function progressBySkill(clock=Date.now()){
+ const pool=currentBook().questions.filter(q=>q.status==='verified'&&!state.disabled.includes(currentBook().id+'/'+q.id))
+ const skills=new Map(pool.map(q=>[currentBook().id+'/'+q.id,q.skillIds[0]]))
+ const recent=new Map()
+ for(const e of P().history){
+  const id=skills.get(e.key)
+  if(!id||e.status!=='verified'||e.mode==='exam')continue
+  if(!recent.has(id))recent.set(id,[])
+  recent.get(id).push(e)
+ }
+ return [...new Set(skills.values())].map(id=>({
+  id,qs:pool.filter(q=>q.skillIds[0]===id),...skillPlan(recent.get(id)||[],clock)
+ }))
+}
+function reviewOrder(a,b){return a.rank-b.rank||b.priority-a.priority||a.due-b.due}
+function dailyBook(pool,clock=Date.now()){
+ const bySkill=new Map(),past=new Map()
+ for(const q of pool){
+  if(q.pack!==currentBook().id||q.status!=='verified'||state.disabled.includes(q.key))continue
+  const id=q.skillIds[0]
+  if(!bySkill.has(id))bySkill.set(id,[])
+  bySkill.get(id).push(q)
+ }
+ for(const e of P().history){
+  if(e.status==='verified'&&e.mode!=='exam')past.set(e.key,Math.max(past.get(e.key)||0,Date.parse(e.time)))
+ }
+ const groups=shuffle(progressBySkill(clock).filter(g=>bySkill.has(g.id))).sort(reviewOrder)
+ // Reserve room for spaced recall and new concepts. Reuse unfilled slots in priority order.
+ const selected=new Set()
+ for(const [rank,n] of [[0,4],[1,2],[2,2]]){
+  for(const g of groups.filter(g=>g.rank===rank).slice(0,n))selected.add(g)
+ }
+ for(const g of groups)if(selected.size<8)selected.add(g)
+ return [...selected].sort(reviewOrder).map(g=>{
+  const alternatives=bySkill.get(g.id)
+  const target=g.rank===0?2:g.level==='穩定掌握'?5:g.last?4:1
+  const previous=alternatives.find(q=>q.key===g.last?.key)
+  const score=q=>Math.abs(q.level-target)+(q.focus&&q.focus===previous?.focus&&g.rank===0?-4:0)
+  return alternatives.sort((a,b)=>Number(a.key===g.last?.key)-Number(b.key===g.last?.key)||
+   (past.get(a.key)||0)-(past.get(b.key)||0)||score(a)-score(b))[0]
+ })
+}
+function simpleReport(){
+ const pool=activeQ('daily'),s=missionState(pool),used=s.list.filter(g=>g.attempts).length
+ const units=state.settings.units.slice().sort((a,b)=>a-b)
+ if(!pool.length)return '<p class="notice">這個範圍沒有可練習的題目，請先選擇有題目的單元。</p>'
+ const waiting=s.pending.filter(g=>!s.due.includes(g)),next=[...s.due,...waiting]
+ const row=g=>`<li><span>第 ${esc(g.qs[0].unit)} 單元　<b>${esc(g.qs[0].knowledge)}</b></span><small>${g.days.size?'再答對一天就完成':s.due.includes(g)?'今天可練':'明天再練'}${g.days.size&&!s.due.includes(g)?'，明天再來':''}</small></li>`
+ const rate=s.total?Math.round(100*s.hits/s.total):0
+ return `<div class="quickStudy">
+ <small>第 ${units.map(esc).join('、')} 單元 · 累計成績含模擬考</small>
+ <div class="quickStats">
+ <div>做過的題目<strong>${s.seen.size} 題</strong><small>共 ${pool.length} 題，還有 ${pool.length-s.seen.size} 題沒做過</small></div>
+ <div>第一次就答對<strong>${s.total?rate+'%':'尚未作答'}</strong><small>${s.total?'共作答 '+s.total+' 次，答對 '+s.hits+' 次':'做完第一題就能看到成績'}</small></div>
+ </div>
+ ${next.length?`<h3>下次先複習這 ${next.length} 個主題</h3>
+ <ul>${next.slice(0,5).map(row).join('')}</ul>
+ ${next.length>5?'<details><summary>看另外 '+(next.length-5)+' 個主題</summary><ul>'+next.slice(5).map(row).join('')+'</ul></details>':''}
+ <p>在「求助任務」中，同一個主題在兩個不同的日子各獨立答對一次，就能從清單移除。</p>
+ ${s.due.length?`<button class="primary" onclick="tab='learn';start('wrong');window.scrollTo(0,0)">開始求助任務 · ${Math.min(5,s.due.length)} 題</button>`:'<b>今天已經練過了，明天再來複習。</b>'}`:
+ `<h3>${!s.total?'從日常探險開始':s.seen.size===pool.length?'這個範圍的題目都做過了！':'目前沒有待複習的錯題，可以繼續做新題。'}</h3>`}
+ <details><summary>查看主題進度與計算方式</summary>
+ <p>已練習 ${used} / ${s.list.length} 個主題，還有 ${s.list.length-used} 個沒練過。已完成錯題複習的主題有 ${s.passed.length} 個。</p>
+ <p>同一題做過多次，題目進度只算一題。答對率計算每一輪每題的第一次回答，不含當場重試。第一次答錯會加入複習清單，再答錯就重新累積天數。</p></details></div>`
+}
+function studyReport(){
+ const groups=progressBySkill().sort(reviewOrder)
+ const tried=groups.filter(g=>g.last).length
+ return `<section class="panel study"><h2>${playerLabel(state.active)} · ${gradeNow()===5?"五":"四"}上社會學習報告</h2>
+ ${simpleReport()}
+ <details><summary>查看全冊練習明細（不含模擬考）</summary><p>已練習 ${tried} / ${groups.length} 個知識點 · 優先加強 ${groups.filter(g=>!g.rank).length} 個</p>
+
+ ${mapReport()}<p>只計入未停用的正式練習。答錯或用提示後重新累積，跨兩天、至少兩種題目，共三次無提示答對，才列為穩定掌握。下列日期供家長安排加練，日常探險優先出新題。</p>
+ ${groups.map(g=>{
+  const q=g.qs[0],next=g.qs.find(x=>currentBook().id+'/'+x.id!==g.last?.key)||q
+  const last=g.qs.find(x=>currentBook().id+'/'+x.id===g.last?.key)
+  return `<details><summary>第 ${q.unit} 單元 · ${esc(q.knowledge)}　<b>${g.level}</b></summary>
+  <p>${last?'上次練習「'+esc(last.prompt)+'」<br>上次結果：'+(!g.last.correct?'答錯':g.last.hints?'提示後答對':'獨立答對')+' · 連續獨立答對 '+g.count+' 次':'還沒有作答紀錄'}</p>
+  <p>親子引導：${esc(next.hint)}</p><small>${esc(q.source)} · ${g.rank===0?'建議換題再試':!g.due?'可以開始練習':g.due<=Date.now()?'已到複習時間':'建議 '+new Date(g.due).toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei'})+' 複習'}</small>
+  <p><button onclick="drill('${g.id}')">練這個觀念</button></p></details>`
+ }).join('')}</details>
+ <div class="row"><button class="primary" onclick="go('learn')">回到知識探險</button><button onclick="go('parent')">家長管理</button></div></section>`
+}
+function drill(id){if(!usingBook())return;
+ const chosen=dailyBook(shuffle(activeQ('daily').filter(q=>q.pack===currentBook().id&&q.skillIds[0]===id&&!state.disabled.includes(q.key))))
+ if(!chosen.length)return toast('請先選取對應單元')
+ tab='learn';start('daily',chosen);window.scrollTo(0,0)
+}
+const types={wood:'木材',clay:'陶土',idea:'知識'};const catalog={house:{name:'暖磚小屋',cost:{wood:3,clay:2}},tree:{name:'圓冠樹',cost:{wood:3,clay:1,idea:2}},pond:{name:'小池塘',cost:{clay:3,idea:2}},lantern:{name:'節慶燈籠',cost:{wood:2,clay:1,idea:3}},museum:{name:'文化收藏館',cost:{wood:3,clay:3,idea:3}},path:{name:'石板小徑',cost:{clay:3,wood:1,idea:2}},flower:{name:'花圃',cost:{wood:2,clay:1,idea:2}},bridge:{name:'木拱橋',cost:{wood:3,clay:2,idea:1}}};
+const demo={id:'demo-s4a',title:'四上社會第五、六單元｜示範',subject:'社會',grade:4,term:1,publisher:'翰林',year:'待核對',questions:[
+['d1',5,'節慶日期','choice','農曆五月初五是哪個節日？',['端午節','中秋節','元宵節'],'端午節','端午節是農曆五月初五。'],
+['d2',5,'節慶習俗','match','將習俗與節日配對',['划龍舟','賞月','猜燈謎'],['端午節','中秋節','元宵節'],'划龍舟是端午節習俗；賞月常見於中秋節；猜燈謎常見於元宵節。'],
+['d3',5,'生命禮俗','order','依一般傳統生命禮俗的時間先後排列',['抓周','滿月','收涎'],['滿月','收涎','抓周'],'一般為滿月、四個月收涎、一歲抓周。'],
+['d4',5,'環境友善','classify','將行為分成較友善環境與較不友善環境',['重複使用裝飾','大量使用一次性餐具','減少金紙用量'],['較友善','較不友善','較友善'],'減少一次性用品和焚燒量，有助減少環境負擔。'],
+['d5',6,'文化保存','choice','參觀古蹟時，哪個行為較適當？',['在牆壁刻名字','遵守參觀規範','任意搬動展品'],'遵守參觀規範','遵守規範有助保護文化資產。'],
+['d6',6,'導覽準備','choice','準備家鄉導覽時，哪個方法較可靠？',['只靠猜測','查閱可信資料並訪問相關人士','直接抄寫不明來源'],'查閱可信資料並訪問相關人士','蒐集並核對資料能提高導覽正確性。']].map(([id,unit,knowledge,type,prompt,options,answer,explanation])=>({id,unit,knowledge,type,prompt,options,answer,explanation,source:'示範知識，尚未核對翰林課本',status:'demo'}))};
+// Orthographic software renderer. Each joint supplies a local 3-D frame.
+// Intersect the projected ellipsoid with each camera ray, shading the nearest surface.
+function puppyRenderer(canvas){
+ const ctx=canvas.getContext('2d'),N=canvas.width,im=ctx.createImageData(N,N),pix=im.data,depth=new Float32Array(N*N)
+ const S=Math.sin,C=Math.cos
+ const mul=(a,b)=>b.map((_,i)=>{const j=i%3,k=i-j;return a[k]*b[j]+a[k+1]*b[j+3]+a[k+2]*b[j+6]})
+ const X=t=>[1,0,0,0,C(t),-S(t),0,S(t),C(t)]
+ const Y=t=>[C(t),0,S(t),0,1,0,-S(t),0,C(t)]
+ const Z=t=>[C(t),-S(t),0,S(t),C(t),0,0,0,1]
+ const transform=([m,x,y,z],a,b,c,r)=>[r?mul(m,r):m,x+m[0]*a+m[1]*b+m[2]*c,y+m[3]*a+m[4]*b+m[5]*c,z+m[6]*a+m[7]*b+m[8]*c]
+ const honey=[239,155,64],milk=[255,244,215],rose=[245,132,121],dark=[57,34,28],ink=[40,29,30],teal=[33,154,147],gold=[255,192,51],sky=[255,255,255]
+ let scale
+ function ball(f,x,y,z,a,b,c,col,r,patch){
+  const [m,u,v,w]=transform(f,x,y,z,r)
+  const cx=N*.5+scale*u,cy=N*.56-scale*v
+  a*=scale;b*=scale;c*=scale
+  const dot=(i,j)=>m[i]*m[j]*a*a+m[i+1]*m[j+1]*b*b+m[i+2]*m[j+2]*c*c
+  const A=dot(0,0),B=dot(0,3),D=dot(3,3),E=dot(0,6),F=dot(3,6),det=A*D-B*B
+  const l=D/det,h=-B/det,k=A/det,p=E*l+F*h,q=E*h+F*k,t=Math.sqrt(Math.max(0,dot(6,6)-p*E-q*F))
+  const x0=Math.max(0,Math.ceil(cx-Math.sqrt(A))),x1=Math.min(N-1,cx+Math.sqrt(A))
+  const y0=Math.max(0,Math.ceil(cy-Math.sqrt(D))),y1=Math.min(N-1,cy+Math.sqrt(D))
+  for(let j=y0;j<=y1;j++){
+   const dy=cy-j
+   for(let i=x0;i<=x1;i++){
+    const dx=i-cx,g=l*dx+h*dy,o=h*dx+k*dy,R=1-g*dx-o*dy
+    if(R<=0)continue
+    const root=Math.sqrt(R),dz=p*dx+q*dy+t*root,d=w*scale+dz,idx=j*N+i
+    if(depth[idx]>=d)continue
+    depth[idx]=d
+    let color=col
+    if(patch){
+     const xx=(m[0]*dx+m[3]*dy+m[6]*dz)/a,yy=(m[1]*dx+m[4]*dy+m[7]*dz)/b,zz=(m[2]*dx+m[5]*dy+m[8]*dz)/c
+     if(patch===1&&((zz>.23&&Math.abs(xx)<.096+.19*Math.max(0,.42-yy))||yy<-.39+.14*Math.abs(xx)&&zz>-.17))color=milk
+     if(patch===2&& (yy<-.38||zz>.58))color=milk
+    }
+    const nx=t*g/root-p,ny=t*o/root-q,inv=1/Math.sqrt(nx*nx+ny*ny+1)
+    const light=Math.max(0,(-.45*nx+.72*ny+.53)*inv),rim=1-inv
+    const shine=Math.max(0,(-.25*nx+.41*ny+.875)*inv)**(col===ink?38:13)
+    const s=.685+.34*light,glow=shine*(col===ink?90:23)+rim*rim*24
+    const I=idx*4
+    pix[I]=color[0]*s+glow+6;pix[I+1]=color[1]*s+glow;pix[I+2]=color[2]*(s+.035)+glow;pix[I+3]=255
+   }
+  }
+ }
+ return (time,pose,yaw,level,age)=>{
+  depth.fill(-1e6);pix.fill(0)
+  const walk=pose==='carry'||pose==='walk'||pose==='run',sleep=pose==='sleep'||pose==='nap',pet=pose==='pet',sniff=pose==='sniff'||pose==='feed',play=pose==='ball'||pose==='carry',paw=pose==='paw'
+  const sit=['sit','tilt','paw','pet'].includes(pose)
+  const pace=time*(['carry','run'].includes(pose)?15:10),step=walk?S(pace):0
+  const jump=pose==='swim'?Math.max(0,1-((age-.28)/.28)**2)*.72+.09*S(time*10):pose==='disc'?.38*Math.max(0,1-((age-.8)/.43)**2):pose==='hop'?.62*Math.max(0,1-((age-.32)/.31)**2):pose==='joy'?Math.abs(S(age*7))*.43:0
+  const breath=S(time*3)*.018
+  scale=N/((pose==="feed"||pose==="disc"?5.2:4.6)-level*.13)
+  function gear(id,frame,icon){
+   const green=[42,165,118],red=[251,92,87],blue=[67,155,173]
+      if(id==='pool'){
+    ball(frame,0,-.13,0,.87,.21,.87,[27,142,180])
+    ball(frame,0,-.04,0,.885,.17,.885,milk)
+    ball(frame,0,.018,0,.89,.162,.89,[72,204,212])
+    ball(frame,0,.119,0,.755,.088,.755,[38,149,200])
+    ball(frame,0,.143,0,.696,.084,.696,[102,218,240])
+    for(let i=0;i<36;i++){
+     const a=i*Math.PI/18
+     ball(frame,.796*S(a),.148,.796*C(a),.102,.093,.103,i%12<3?gold:i%12<6?milk:[64,196,201])
+    }
+    for(const [x,z] of [[-.34,.15],[.16,.33],[-.18,-.35]])ball(frame,x,.224,z,.143,.014,.029,milk)
+    ball(frame,.36,.266,-.24,.145,.106,.125,gold)
+    ball(frame,.31,.39,-.17,.105,.105,.106,gold)
+    ball(frame,.245,.371,-.073,.07,.029,.052,honey)
+    ball(frame,.34,.403,-.073,.018,.018,.018,ink)
+   }else if(id==='fetch'||id==='glow'){
+    ball(frame,0,0,0,.65,.65,.65,id==='glow'?gold:rose)
+    ball(frame,0,0,0,.674,.126,.674,milk,Z(.52))
+    ball(frame,.18,.28,.53,.074,.074,.074,milk)
+   }else if(id==='mat'){
+    ball(frame,0,-.06,0,1.41,.24,1.08,blue)
+    ball(frame,0,.08,0,1.39,.17,1.05,milk)
+    ball(frame,0,.16,0,1.36,.22,1.02,[106,202,188])
+    for(const s of [-1,1])for(const z of [-1,1])ball(frame,s*.98,.19,z*.55,.36,.22,.37,[106,202,188])
+    for(let i=-4;i<=4;i++)ball(frame,i*.23,.13,.99-.016*i*i,.044,.044,.044,milk)
+   }else if(id==='disc'){
+    ball(frame,0,0,0,.69,.115,.69,green)
+    ball(frame,0,.044,0,.635,.09,.635,milk)
+    ball(frame,0,.084,0,.57,.075,.57,red)
+    for(let i=0;i<7;i++)ball(frame,.36*S(i*.898),.138,.36*C(i*.898),.036,.026,.057,ink,Y(i*.898))
+   }else{
+    ball(frame,0,-.08,0,.69,.34,.66,teal)
+    ball(frame,0,.09,0,.713,.178,.687,milk)
+    ball(frame,0,.136,0,.62,.12,.61,[118,68,35])
+    for(let i=0;i<24;i++){
+     const r=.5*Math.sqrt(i/24)
+     if(icon||i>age*7)ball(frame,r*C(i*2.4),.36-r*.21,r*S(i*2.4),.115,.096,.108,i%2?honey:[170,85,38])
+    }
+    ball(frame,0,-.142,.65,.17,.13,.033,gold)
+   }
+  }
+  if(pose.startsWith('icon-')){
+   const item=pose.slice(5)
+   scale=N/(item==='mat'?3.5:1.85)
+   gear(item,[mul(X(.6),Y(-.36)),0,-.06,0],true)
+   ctx.putImageData(im,0,0);return
+  }
+  const base=[mul(X(.22),Y(yaw)),0,-.14+(pose==="nap"?.24:0)+jump+Math.abs(step)*.075,0]
+  const body=transform(base,0,(sleep?-.69:sit?-.51:-.37)+breath,0,X(sit?-.38:0))
+  ball(body,0,0,-.09,.63,.61,1.05,honey,null,2)
+  const tail=transform(body,0,.12,-1.02,mul(Y(S(time*(pet||walk?18:8))*(sleep?.06:.8)),X(.61)))
+  ball(tail,0,0,-.12,.22,.21,.35,honey)
+  ball(tail,0,0,-.34,.18,.17,.19,milk)
+  for(const sign of [-1,1]){
+   for(const front of [1,-1]){
+    const phase=pace+(sign*front<0?Math.PI:0)
+    const raise=paw&&front===1&&sign===-1
+    const leg=transform(base,sign*.38,sleep?-.86:sit&&front<0?-.82:-.57,front*.57,X(raise?-1.32+.2*S(time*12):sleep?-1.13:sit&&front<0?-1.3:walk?-.56*S(phase):0))
+    const stride=walk?.12*Math.max(0,C(phase)):0
+    ball(leg,0,-.14,0,.222,.33,.245,front>0?milk:honey)
+    ball(leg,0,-.44+stride,.075,.211,.175,.26,milk)
+    if(raise)ball(leg,0,-.59,.07,.127,.04,.12,rose)
+   }
+  }
+  const neck=transform(base,0,(sleep?-.52:pose==="feed"?-.27+.11*S(age*9):sniff?-.32:.045)+breath,.55)
+  const tilt=pose==='tilt'?.34*Math.sin(Math.min(1,age/1.8)*Math.PI):pet?.16*S(time*7):sleep?-.21:0
+  const head=transform(neck,0,sleep?.04:.15,sniff?.48:.25,mul(Y(walk?0:.11*S(time*1.8)),mul(X(pose==="feed"?.54+.18*S(age*9):sniff?.62+.08*S(time*9):pet?-.42:sleep?.1:-.18+.035*S(time*3)),Z(tilt))))
+  const scarf=bandanas[P().pup?.scarf]||[teal,rose,[80,131,199],[164,94,169],teal][level]
+  ball(neck,0,-.29,.01,.65,.22,.64,scarf)
+  ball(neck,0,-.445,.54,.32,.3,.16,scarf)
+  ball(neck,0,-.535,.698,.125,.124,.045,gold)
+  ball(head,0,0,0,.91,.8,.75,honey,null,1)
+  for(const s of [-1,1]){
+   const ear=transform(head,s*.54,.51,-.1,Z(-s*((sleep||pet?.99:.39)+.08*S(time*5+s))))
+   ball(ear,0,.23,0,.345,.578,.205,honey)
+   ball(ear,0,.274,.109,.237,.412,.113,rose)
+   ball(head,s*.55,-.233,.355,.336,.29,.295,milk)
+   ball(head,s*.59,-.193,.625,.112,.049,.028,[255,177,139],Y(s*.48))
+   ball(head,s*.388,.304,.611,.108,.061,.047,milk,Z(-s*.18))
+   if(sleep||pet||time%4.4<.12){
+    for(let i=-3;i<=3;i++)ball(head,s*(.382+i*.035),.03+(sleep?1:-1)*.006*i*i,.69-i*.015,.035,.025,.035,dark)
+   }else{
+    ball(head,s*.38,.046,.684,.126,.151,.099,ink)
+    ball(head,s*.38-.032,.104,.772,.039,.042,.023,sky)
+    ball(head,s*.38+.042,.002,.775,.016,.016,.013,sky)
+   }
+  }
+  if(!sleep&&!sniff){
+   ball(head,0,-.395,.713,.228,.163,.084,dark)
+   ball(head,0,-.492,.79,.137,.126+.02*S(time*10),.062,rose)
+  }
+  for(const s of [-1,1])ball(head,s*.149,-.239,.731,.26,.19,.197,milk)
+  ball(head,0,-.113,.924,.163,.11,.094,ink)
+  ball(head,-.038,-.077,1.008,.047,.018,.011,[173,157,139])
+  if(pose==='nap')gear('mat',transform(base,0,-1.48,0),false)
+  if(pose==='feed')gear('feed',transform(base,0,-.97,1.9),false)
+  if(pose==='disc'){
+   const f=Math.max(0,1-age/.8)
+   gear('disc',transform(head,1.85*f,-.4+.85*f,1.33+.5*f,mul(X(.27),Z(.12+.43*f))),false)
+  }
+  if(play){
+   ball(head,0,-.46,.99,.233,.233,.233,hasGood('glow')?gold:rose)
+   ball(head,0,-.46,.99,.242,.064,.242,milk,Z(.35))
+  }
+  ctx.putImageData(im,0,0)
+ }
+}
+const awardKeys=['daily','fix','recall']
+function validateBonus(b){
+ if(b===undefined)return
+ if(b?.exams!==undefined&&(!Array.isArray(b.exams)||!b.exams.every(Number.isSafeInteger)))throw Error("模擬考獎勵紀錄異常")
+ if(!b||!Number.isSafeInteger(b.stars)||b.stars<0||!Array.isArray(b.units)||b.units.some(u=>![4,5,6].includes(u))||awardKeys.some(k=>!Array.isArray(b[k])||b[k].some(n=>!Number.isSafeInteger(n))))throw Error('每日獎勵資料不完整')
+}
+function ledger(p){return p.bonus??={daily:[],fix:[],recall:[],units:[],stars:0}}
+function mergeBonus(p,q){
+ if(!p.bonus&&!q.bonus)return
+ validateBonus(q.bonus)
+ const b=ledger(p)
+ for(const k of [...awardKeys,'units'])b[k]=[...new Set([...b[k],...(q.bonus?.[k]||[])])]
+ b.stars=q.bonus?.stars||0
+}
+function roundBonus(p,r,clock){
+ const result={extra:0,notes:[]}
+ if(!currentPack()||r.mode==='exam'||!r.items.length||r.items.some(q=>q.status!=='verified'||q.pack!==state.settings.pack))return result
+ const today=Math.floor((clock+taipeiOffset)/studyDay)
+ const prior=new Map(),now=[]
+ for(const e of p.history){
+  if(e.status!=='verified'||e.mode==='exam'||!e.key.startsWith(state.settings.pack+'/')||state.disabled.includes(e.key))continue
+  if(e.sessionId===r.sessionId){now.push(e);continue}
+  const id=e.skillIds?.[0]||e.key,prev=prior.get(id)
+  if(!prev||Date.parse(prev.time)<=Date.parse(e.time))prior.set(id,e)
+ }
+ if(!r.items.every(q=>now.some(e=>e.key===q.key)))return result
+ const b=ledger(p)
+ function give(k,n,label){
+  if(b[k].includes(today))return
+  b[k].push(today);result.extra+=n;result.notes.push(label)
+  if(k==='recall')b.stars++
+ }
+ if(r.mode==='wrong')result.notes.push('🐾 求助任務完成')
+ if(r.dailySet)give('daily',1,'每日完成 +1')
+ for(const e of now){
+  if(!e.correct)continue
+  const last=prior.get(e.skillIds?.[0]||e.key)
+  if(e.hints||last&&(!last.correct||last.hints))give('fix',1,'訂正進步 +1')
+  if(!e.hints&&last?.correct&&!last.hints&&today-dayIndex(last.time)>=3)give('recall',0,'記憶星砂 ✦ +1')
+ }
+ if(!usingBook()||gradeNow()===5)return result
+ const stable=new Set(progressBySkill(clock).filter(g=>g.level==='穩定掌握').map(g=>g.id))
+ for(const unit of [4,5,6]){
+  if(!b.units.includes(unit)&&book.questions.filter(q=>q.unit===unit).every(q=>stable.has(q.skillIds[0]))){
+   b.units.push(unit);result.notes.push('解鎖第 '+unit+' 單元限定領巾')
+  }
+ }
+ return result
+}
+function bonusGuide(){
+ const b=P().bonus
+ return `<details class="rules"><summary>材料怎麼拿？　✦ 星砂 ${b?.stars||0}</summary>
+ <p>每組 8 題新題看第一次答對幾題。答對 0～2 題共得 3 份材料，3～4 題得 4 份，5～6 題得 5 份，7～8 題得 6 份。依新題數換算，優先補充缺少的材料。滿 8 題新題且全對另得 1 顆星砂。</p><p>日常探險完成獎、訂正進步獎每天各限 1 份。舊題不重複發基本材料。</p>
+ <p>同一觀念隔至少 3 天，前後都獨立答對，得到 1 顆星砂，每天最多一顆。星砂可以換星光球。四上整個單元的觀念都穩定掌握後，可領專屬領巾。</p>
+ <small>按臺灣日期結算。每日首次完成 20 題模擬考，依成績獲得 0～5 顆星砂，材料按新題比例計算。</small></details>`
+}
+const facility=k=>k==='mat'||k==='pool'
+const yardImages={}
+function yardSprite(k){
+ if(typeof document.createElement!=='function')return ''
+ if(!yardImages[k]){
+  const c=document.createElement('canvas');c.width=c.height=256
+  puppyRenderer(c)(1,'icon-'+k,0,0,0)
+  yardImages[k]=c.toDataURL()
+ }
+ return yardImages[k]
+}
+function yardStock(p=P()){
+ const stock={...p.inventory}
+ for(const id of ['mat','pool'])if(hasGood(id,p)&&!Object.values(p.land).includes(id))stock[id]=1
+ return stock
+}
+function yardPlace(id){
+ if(busy||!facility(id)||!hasGood(id))return
+ const key=Object.keys(P().land).find(k=>P().land[k]===id)
+ if(key){go('world');tile(key);return}
+ if(Object.keys(P().land).length===49){go('world');return toast('地圖滿了，先收回一個模型吧！')}
+ beginPlacement(id)
+}
+function yardPlay(id){
+ if(!facility(id)||!hasGood(id))return
+ if(!Object.values(P().land).includes(id))return yardPlace(id)
+ if(document.querySelector('dialog'))go('world')
+ brain?.visit(id)
+}
+function playFromShop(k){
+ go('world')
+ if(k==='fetch'||k==='glow')brain?.aim()
+ else yardPlay(k)
+}
+const bandanas={4:[245,102,74],5:[239,179,32],6:[64,123,216]}
+function scarfMenu(){
+ const p=P(),unlocked=p.bonus?.units||[]
+ if(!unlocked.length)return ''
+ return '<div class="scarves"><small>單元限定領巾</small>'+[0,...unlocked].map(u=>`<button aria-pressed="${(p.pup?.scarf||0)===u}" onclick="dress(${u})">${({0:'原色',4:'珊瑚紅',5:'金燈黃',6:'海洋藍'})[u]}</button>`).join('')+'</div>'
+}
+async function dress(u){
+ if(busy||u&&!P().bonus?.units.includes(u))return
+ petData().scarf=u
+ const ok=await save();render();if(ok&&!workshopOpen)meetPup(true)
+}
+const milestones=[0,1,3,5,8], titles=['初次見面','熟悉了','好朋友','小小探險家','最佳夥伴']
+const pupGoods={
+ fetch:{name:'草地接球',cost:{wood:2,idea:2},use:'丟球',hint:'選一個落點，我去撿！'},
+ pool:{name:'小鴨戲水池',cost:{clay:6,wood:3},use:'玩水',hint:'放到地圖上，跳進水裡！'},
+ glow:{name:'星光球',cost:{},use:'丟球',hint:'已裝備金色接球'}, 
+ feed:{name:'飼料罐',cost:{clay:1,idea:1},use:'餵一碗',hint:'裝滿飼料，吃完再添'},
+ mat:{name:'雲朵睡墊',cost:{wood:4,clay:2},use:'睡午覺',hint:'趴睡時自動鋪好'},
+ disc:{name:'西瓜飛盤',cost:{wood:3,idea:3},use:'丟飛盤',hint:'跳起來接住飛盤'}
+}
+function hasGood(id,p=P()){return !!p.pup?.goods?.includes(id)}
+function affordable(id,p=P()){if(id==='glow')return hasGood('fetch',p)&&p.bonus?.stars>=1;return Object.entries(pupGoods[id].cost).every(([k,v])=>p.resources[k]>=v)}
+async function redeem(id){
+ if(busy||!Object.hasOwn(pupGoods,id)||hasGood(id)||!affordable(id))return false
+ const p=P()
+ if(id==='glow')p.bonus.stars--
+ if(facility(id))p.inventory[id]=1
+ for(const [k,n] of Object.entries(pupGoods[id].cost))p.resources[k]-=n
+ ;(petData(p).goods??=[]).push(id)
+ return await save()
+}
+function goodies(){
+ const shop=document.querySelector('.pupShop')
+ const money='✦ '+(P().bonus?.stars||0)+'　'+Object.entries(types).map(([k,v])=>v+' '+P().resources[k]).join('　')
+ const goods=Object.entries(pupGoods).filter(([id])=>!workshopOpen||(aisle===2)===(id==='glow'))
+ shop.innerHTML=goods.map(([id,item])=>{
+  const got=hasGood(id),prices=Object.entries(item.cost),ok=affordable(id)
+  const price=id==='glow'?'星砂 1':prices.map(([k,v])=>types[k]+' '+v).join(' · ')
+  const lack=id==='glow'?(hasGood('fetch')?'星砂 1':'草地接球'):prices.filter(([k,v])=>P().resources[k]<v).map(([k,v])=>types[k]+' '+(v-P().resources[k])).join('、')
+  return `<div class="shelf">${pupCanvas(128)}<div><b>${item.name}</b><small>${got?item.hint:price}</small>${got||ok?'':'<small>還差'+lack+'</small>'}</div><button data-good="${id}" class="${got?'':'primary'}" ${got||ok?'':'disabled'} onclick="tryGood('${id}')">${got?(id==='pool'&&!Object.values(P().land).includes(id)?'放置':item.use):'兌換'}</button>${got&&facility(id)&&(id==='mat'||Object.values(P().land).includes(id))?`<button class="dock" onclick="yardPlace('${id}')">${Object.values(P().land).includes(id)?'移動或收回':'放到地圖上'}</button>`:''}</div>`
+ }).join('')+'<small>只需兌換一次，之後可以一直用。</small>'+(aisle===2?scarfMenu():'')
+ shop.querySelectorAll('canvas').forEach((el,i)=>puppyRenderer(el)(1,'icon-'+goods[i][0],0,0,0))
+}
+function shopView(open){
+ const panel=document.querySelector('.pupPanel')
+ panel.querySelector('.homePup').hidden=open
+ panel.querySelector('.pupShop').hidden=!open
+ panel.querySelector('.switchP').textContent=open?'回到陪伴':'用品小舖'
+ panel.querySelector('.pupMsg').textContent=open?'挑一份禮物給我吧！':''
+ if(open)goodies()
+ panel.scrollTop=0
+}
+async function tryGood(id){
+ if(busy)return
+ const owned=hasGood(id)
+ if(workshopOpen){
+  if(!owned){const ok=await redeem(id);render();if(ok)toast('兌換成功！');return}
+  if(['pool','fetch','glow'].includes(id))return playFromShop(id)
+  go('world');meetPup();brain?.act(id==='mat'?'sleep':id,4);return
+ }
+ if(!owned){
+  if(!await redeem(id)){if(storageIssue)render();return}
+  render()
+  meetPup(true)
+ }
+ if(['pool','fetch','glow'].includes(id))return playFromShop(id)
+ const panel=document.querySelector('.pupPanel')
+ if(!panel)return
+ brain.act(id==='mat'?'sleep':id,id==='mat'?6:3.8)
+ panel.querySelector('.pupMsg').textContent=(owned?'':'已兌換！')+({feed:'喀滋喀滋，好香！',mat:'好軟喔，讓我瞇一下。',disc:'看我接住它！'})[id]
+ panel.scrollTop=0
+}
+function visitShop(){go('workshop')}
+function pupInfo(p=P()){
+ const days=p.pup?.days?.length||0
+ const level=milestones.filter(x=>days>=x).length-1
+ return {days,level,name:p.pup?.name||'奶油',title:titles[level]}
+}
+function checkPet(p){
+ if(p===undefined)return
+ if(p?.goods!==undefined&&(!Array.isArray(p.goods)||new Set(p.goods).size!==p.goods.length||p.goods.some(k=>typeof k!=='string'||!Object.hasOwn(pupGoods,k))))throw Error('夥伴用品資料錯誤')
+ if(!p||typeof p.name!=='string'||!p.name.trim()||p.name.length>24||!Array.isArray(p.days)||p.days.some(d=>!Number.isSafeInteger(d))||new Set(p.days).size!==p.days.length||typeof p.garden!=='boolean')throw Error('夥伴資料不完整')
+}
+function petData(p=P()){return p.pup??={name:'奶油',days:[],garden:false}}
+function pupDay(p,items,now){
+ if(!items.length||!items.every(q=>q.status==='verified'))return
+ const day=Math.floor((now+taipeiOffset)/studyDay)
+ if(!petData(p).days.includes(day))p.pup.days.push(day)
+}
+function gardenReady(land){
+ return Object.keys(land).some(k=>{
+  const [i,j]=k.split(',').map(Number)
+  return land[k]==='house'&&[[1,0],[-1,0],[0,1],[0,-1]].some(([x,y])=>land[[i+x,j+y]]==='flower')
+ })
+}
+function gardenCheck(p){
+ if(!p.pup?.garden&&gardenReady(p.land))petData(p).garden=true
+}
+const pupCanvas=(n)=>'<canvas aria-hidden="true" width="'+n+'" height="'+n+'"></canvas>'
+function addBuddy(html){
+ if(selected||moveFrom)return html
+ const {name,title,level}=pupInfo()
+ const dog='<button class="dog" aria-label="摸摸'+esc(name)+'" onclick="petTouch()">'+pupCanvas(168)+'<i></i></button>'
+ const stage='<div class="dogstage">'+(P().pup?.garden?'<span class="flutter" aria-hidden="true">🦋</span>':'')+(level===4?'<div class="kennel" aria-label="夥伴小屋"><b>♥</b></div>':'')+dog+'</div>'
+ const bar=clicked&&P().land[clicked]?'':`<div class="dogbar"><button class="meet" onclick="meetPup()" aria-haspopup="dialog" aria-label="${esc(name)}，陪伴與玩耍"><span aria-hidden="true">🐾</span><strong>${esc(name)}</strong><b>›</b></button><button onclick="callPup()">過來！</button>${hasGood('fetch')?'<button class="toss" onclick="brain?.aim()">丟球</button>':''}</div>`
+ return html.replace('<svg class="board','<div class="field"><svg class="board').replace('</svg>','</svg>'+stage+'</div>').replace('</section>',bar+'</section>')
+}
+let petAnimation=0,brain=null
+function meetPup(shop=false){
+ if(busy||document.querySelector('dialog'))return
+ const {name,title,level,days}=pupInfo()
+ const goal=['握手','叼球','尋寶','專屬小屋'][level]
+ const panel=document.createElement('dialog')
+ panel.className='pupPanel'
+ panel.setAttribute('aria-label','我的柯基')
+ panel.innerHTML=`<button class="closeP" aria-label="回地圖" onclick="this.closest('dialog').close()">×</button>
+ <small>一起練習了 ${days} 天　·　${title}</small>
+ <h2>${esc(name)}</h2>
+ <button class="portrait" aria-label="摸摸小狗" onclick="petTouch()">${pupCanvas(320)}<i></i></button>
+ <small>在狗狗身上滑動摸摸，連點兩下讓牠跳起來！</small><div class="pupMsg" role="status"></div>
+ <button class="switchP" onclick="aisle=1;workshopOpen=true;render()">小小商店</button>
+ <div class="pupShop" hidden></div><div class="homePup">
+ <div class="pActions"><button onclick="petTouch()">摸摸</button><button onclick="brain.act('sleep')">趴睡</button>
+ ${level?'<button onclick="brain.act(\'paw\')">握手</button>':''}
+ ${level>=2?'<button onclick="brain.act(\'ball\')">叼球</button>':''}
+ ${level>=3?'<button onclick="brain.act(\'find\')">尋寶</button>':''}</div><div class="pActions">${Object.entries(pupGoods).filter(([id])=>hasGood(id)).map(([id,g])=>`<button onclick="tryGood('${id}')">${g.use}</button>`).join('')}</div>
+ <p>${goal?'再練習 '+(milestones[level+1]-days)+' 天，解鎖「'+goal+'」':'專屬小屋已經在草地上了！'}<br><small>完成一組正式題算一天，不必連續。</small></p>
+ <div class="story"><b>第一個家 · 門前的花香</b><br>${P().pup?.garden?'花園完成！回地圖找我和蝴蝶玩。':'把花圃移到暖磚小屋旁，讓兩格共用一條邊。我想在家門口追蝴蝶！'}</div>
+ <form><input aria-label="夥伴名字" maxlength="12" required value="${esc(name)}"><button class="primary">取名</button></form></div>`
+ document.getElementById('app').append(panel)
+ panel.onclose=()=>{panel.remove();mountBuddy()}
+
+ panel.querySelector('form').onsubmit=async e=>{
+  e.preventDefault()
+  const input=panel.querySelector('input'),name=input.value.trim()
+  if(!name||busy)return input.focus()
+  petData().name=name
+  if(await save()){panel.querySelector('h2').textContent=name;input.value=name;petTouch()}
+  else{panel.close();render()}
+ }
+ panel.showModal();mountBuddy();if(shop)shopView(true)
+}
+function petTouch(){brain?.act('pet')}
+function callPup(){brain?.come()}
+// Breadth-first walks only cross open plots and paths. Keep a grass verge on a full board.
+function dogRoutes(land,root){
+ const open=new Map(plots.filter(p=>!land[p.key]||land[p.key]==='path'||facility(land[p.key])).map(p=>[p.key,p]))
+ if(!open.size)return []
+ const first=open.get(root)||[...open.values()].sort((a,b)=>Math.hypot(a.x-310,a.y-285)-Math.hypot(b.x-310,b.y-285))[0]
+ const routes=new Map([[first.key,[first]]])
+ for(const [key,path] of routes){
+  const [i,j]=key.split(',').map(Number)
+  for(const [x,y] of [[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){
+   const k=x+','+y
+   if(open.has(k)&&!routes.has(k))routes.set(k,path.concat(open.get(k)))
+  }
+ }
+ return [...routes.values()]
+}
+function bindPup(node,react){
+ let press=null,tap=-Infinity,hover=null,lastPet=-Infinity
+ const stroke=()=>{tap=-Infinity;if(performance.now()-lastPet>450){react('pet');lastPet=performance.now()}}
+ node.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return
+  node.setPointerCapture(e.pointerId)
+  press={id:e.pointerId,x:e.clientX,y:e.clientY}
+  if(performance.now()-tap<350){press.double=true;tap=-Infinity;react('hop')}
+  else react('pet')
+ }
+ node.onpointermove=e=>{
+  if(!e.isPrimary)return
+  if(press&&e.pointerId===press.id){
+   if(!press.double&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>8){press.drag=true;stroke()}
+  }else if(e.pointerType==='mouse'&&!e.buttons){
+   if(hover&&Math.hypot(e.clientX-hover.x,e.clientY-hover.y)>9){stroke();hover=null}
+   else hover??={x:e.clientX,y:e.clientY}
+  }
+ }
+ node.onpointerleave=()=>{hover=null}
+ node.onpointerup=e=>{
+  if(press?.id!==e.pointerId)return
+  tap=press.double||press.drag?-Infinity:performance.now()
+  press=null
+ }
+ node.onpointercancel=node.onlostpointercapture=e=>{if(press?.id===e.pointerId){press=null;tap=-Infinity}}
+ node.onclick=e=>{e.preventDefault();if(!e.detail)react('pet')}
+ node.ondblclick=e=>e.preventDefault()
+ node.title='滑動摸摸，連點兩下跳起來'
+}
+function mountBuddy(){
+ if(typeof requestAnimationFrame==='undefined')return
+ cancelAnimationFrame(petAnimation);brain=null
+ const node=document.querySelector('.pupPanel .portrait,.prize .cheer')||document.querySelector('.dog')
+ if(!node||workshopOpen||revealModel)return
+ const worldDog=node.classList.contains('dog'),cheer=node.classList.contains('cheer')
+ const draw=puppyRenderer(node.querySelector('canvas')),fx=node.querySelector('i')
+ const quiet=matchMedia('(prefers-reduced-motion:reduce)').matches
+ const {level}=pupInfo(),land=P().land
+ const verge=[[222,318],[255,333],[289,346],[322,330],[355,313]].map(([x,y],i)=>({x,y,key:'edge'+i}))
+ const routes=k=>{
+  const paths=dogRoutes(land,k)
+  if(paths.length)return paths
+  const j=Math.max(0,verge.findIndex(p=>p.key===k))
+  return verge.map((_,i)=>i>=j?verge.slice(j,i+1):verge.slice(i,j+1).reverse())
+ }
+ let at=routes()[0][0],x=at.x,y=at.y,path=[],yaw=-.32,target=-.32,pose='',since=0,last=0,until=0,dest='',visit=0
+ const now=()=>performance.now()/1000
+ let fetching=null,aiming=false
+ const stage=node.parentNode
+ function clearGame(){
+  if(!worldDog)return
+  fetching=null;aiming=false
+  stage.querySelectorAll('.landing,.thrown,.cancelAim').forEach(e=>e.remove())
+ }
+ function aim(){
+  if(!worldDog||!hasGood('fetch'))return
+  clearGame()
+  const all=routes(at.key).filter(r=>r.length>1&&!facility(land[r.at(-1).key]))
+  if(!all.length)return toast('先移開旁邊的模型，留一條跑道給我吧！')
+  const chosen=[]
+  for(const r of all.reverse()){
+   const p=r.at(-1)
+   if(chosen.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<103))continue
+   if(Math.hypot(p.x-x,p.y-y)<86&&chosen.length)continue
+   chosen.push(p)
+   const btn=document.createElement('button')
+   btn.className='landing';btn.textContent='丟'
+   btn.setAttribute('aria-label','把球丟到 '+p.key)
+   btn.style.left=p.x/5.72+'%';btn.style.top=p.y/4.03+'%'
+   btn.onclick=()=>toss(r);stage.append(btn)
+   if(chosen.length===3)break
+  }
+  const cancel=document.createElement('button')
+  cancel.className='cancelAim';cancel.textContent='取消丟球'
+  cancel.onclick=()=>{clearGame();act('sit')};stage.append(cancel)
+  aiming=true;act('sit',Infinity)
+ }
+ function toss(r){
+  if(!aiming)return
+  clearGame()
+  const toy=document.createElement('span')
+  toy.className='thrown'+(hasGood('glow')?' starlit':'')
+  const p=r.at(-1)
+  toy.style.left=p.x/5.72+'%';toy.style.top=p.y/4.03+'%'
+  stage.append(toy)
+  if(!quiet)toy.animate([{transform:'translate(-50%,-50%) translate('+(x-p.x)*stage.clientWidth/572+'px,'+(y-p.y)*stage.clientHeight/403+'px)'},{transform:'translate(-50%,-50%) translate('+(x-p.x)*stage.clientWidth/1144+'px,'+((y-p.y)*stage.clientHeight/806-65)+'px)'},{transform:'translate(-50%,-50%)'}],{duration:460,easing:'ease-out'})
+  fetching=r.slice().reverse()
+  goPath(r,'retrieve','run')
+ }
+ function visitStation(id,manual=true){
+  if(!worldDog)return false
+  const r=routes(at.key).find(r=>land[r.at(-1).key]===id)
+  if(!r){if(manual)toast('請移動設施，或在旁邊留一條通道。');return false}
+  clearGame();goPath(r,id,'walk');return true
+ }
+ function act(k,seconds=2.6){
+  if(!worldDog&&k==='sleep'&&hasGood('mat'))k='nap'
+  path=[];pose=k;since=now();until=since+seconds;target=-.22
+  if(k==='find'){pose='sniff';target=.8}
+  fx.textContent=({nap:'z ᶻ',sleep:'z ᶻ',pet:'♥',hop:'✦',joy:'✦',find:'🦴',paw:'♥',ball:'♪'})[k]||''
+  if(quiet)paint(since+.42)
+ }
+ function goPath(route,end,speed){
+  path=route.slice(1);dest=end;pose=speed;since=last=now();fx.textContent=''
+  if(!path.length||quiet){at=route.at(-1);x=at.x;y=at.y;arrive()}
+ }
+ function arrive(){
+  if(dest==='retrieve'){
+   stage.querySelector('.thrown')?.remove()
+   const back=fetching;fetching=null
+   return goPath(back,'ball','carry')
+  }
+  if(dest==='mat')return act('sleep',7)
+  if(dest==='pool'){act('swim',4);fx.textContent='💦';return}
+ 
+  if(dest==='flower'&&P().pup?.garden){act('joy',1.8);fx.textContent='♥';return}
+  act(dest==='flower'||dest==='pond'||dest==='house'||dest==='tree'?'sniff':dest,3)
+  if(dest==='flower')fx.textContent='🦋'
+  if(dest==='pond')fx.textContent='💦'
+  if(dest==='house')fx.textContent='♥'
+  if(dest==='tree')fx.textContent='🍂'
+  if(quiet)paint(since+.42)
+ }
+ function come(){
+  clearGame()
+  const best=routes(at.key).sort((a,b)=>b.at(-1).y-a.at(-1).y)[0]
+  goPath(best,level?'paw':'joy','run')
+ }
+ function wander(){
+  if(visit%4===0&&visitStation('pool',false)){visit++;return}
+  if(visit%4===2&&visitStation('mat',false)){visit++;return}
+  const ways=routes(at.key)
+  const goals=plots.filter(p=>['flower','tree','pond','house'].includes(land[p.key]))
+  goals.sort((a,b)=>Number(b.key===clicked)-Number(a.key===clicked)||Number(land[b.key]==='flower')-Number(land[a.key]==='flower'))
+  const goal=goals[visit%Math.max(1,goals.length)]
+  visit++
+  if(visit%5===0&&!visitStation('mat',false))return act('sleep',8)
+  if(visit%5===0)return
+  if(goal&&visit%3!==0){
+   const dist=r=>Math.hypot(r.at(-1).x-goal.x,(r.at(-1).y-goal.y-14)*1.4)
+   const best=ways.sort((a,b)=>dist(a)-dist(b))[0]
+   if(dist(best)<68)return goPath(best,land[goal.key],'walk')
+  }
+  goPath(ways[Math.floor(Math.random()*ways.length)],level>=2?'ball':'sit','walk')
+ }
+ function paint(t){
+  if(worldDog){
+   const butterfly=node.parentNode.querySelector('.flutter')
+   if(butterfly&&!butterfly.style.left){
+    const patch=plots.find(p=>land[p.key]==='flower')||{x:204,y:310}
+    butterfly.style.left=patch.x/5.72+'%';butterfly.style.top=(patch.y-36)/4.03+'%'
+   }
+   node.style.left=x/5.72+'%';node.style.top=y/4.03+'%'
+  }
+  if(node.dataset.pose!==pose)node.dataset.pose=pose
+  draw(quiet?1.35:t,pose,quiet?target:yaw,level,quiet?1:t-since)
+ }
+ function frame(ms){
+  if(!node.isConnected)return
+  const t=ms/1000,dt=Math.min(.5,t-last)
+  if(dt>=1/(worldDog?26:23)&&!document.hidden){
+   last=t
+   if(path.length){
+    let step=dt*(['run','carry'].includes(pose)?135:65)
+    while(step>0&&path.length){
+    const p=path[0],dx=p.x-x,dy=p.y-y,d=Math.hypot(dx,dy)
+    target=Math.atan2(dx,dy*1.7)
+    if(d<=step){step-=d;at=path.shift();x=p.x;y=p.y;if(!path.length){arrive();break}}
+    else{x+=dx*step/d;y+=dy*step/d;break}
+    }
+   }else if(t>=until){
+    if(worldDog)wander()
+    else if(cheer)act('sit',9999)
+    else act(pose==='sit'?'tilt':'sit',pose==='sit'?2:5)
+   }
+   yaw+=Math.atan2(Math.sin(target-yaw),Math.cos(target-yaw))*Math.min(1,dt*10)
+   paint(t)
+  }
+  petAnimation=requestAnimationFrame(frame)
+ }
+ brain={act:k=>{clearGame();act(k)},come,visit:visitStation,aim,get pose(){return pose}}
+ if(!cheer)bindPup(node,k=>{clearGame();act(k,k==='hop'?.85:2.6)})
+ if(cheer)act('joy',1.7)
+ else if(worldDog&&clicked&&facility(land[clicked]))visitStation(land[clicked])
+ else if(worldDog&&clicked)wander()
+ else if(worldDog&&!quiet){
+  const start=routes().find(r=>r.length===3)
+  if(start){at=start.at(-1);x=at.x;y=at.y;goPath(start.slice().reverse(),'tilt','run')}
+  else act('tilt',2)
+ }else act('tilt',2)
+ paint(now())
+ if(!quiet)petAnimation=requestAnimationFrame(frame)
+}
+Object.assign(catalog,{mat:pupGoods.mat,pool:pupGoods.pool})
+function fresh(){return {resources:{wood:5,clay:4,idea:3},inventory:{},land:{'2,2':'house','1,2':'tree','3,3':'flower'},history:[],reports:[],rewarded:[]}}function initial(){return {courses:{玩家一:{grade:4},玩家二:{grade:5}},schema:1,profiles:{玩家一:fresh(),玩家二:fresh()},packs:[demo],active:'玩家一',disabled:[],settings:{pack:'demo-s4a',units:[5,6]}}}function validate(s){if(!s||s.schema!==1||!s.profiles||!Array.isArray(s.packs)||!Array.isArray(s.disabled)||!s.settings)throw Error('不支援或不完整的存檔');for(const n of ['玩家一','玩家二']){const p=s.profiles[n];if(!p||!p.resources||!p.inventory||!p.land||!Array.isArray(p.history)||!Array.isArray(p.reports)||!Array.isArray(p.rewarded))throw Error('角色存檔不完整');validateBonus(p.bonus);checkPet(p.pup);
+ for(const k of ['mat','pool']){
+  const n=Object.values(p.land).filter(x=>x===k).length+(p.inventory[k]||0)
+  if(n>1||n&&!hasGood(k,p))throw Error('設施數量錯誤')
+ }
+ if(p.pup?.scarf&&!p.bonus?.units.includes(p.pup.scarf))throw Error('領巾尚未解鎖')
+ if(p.turned!==undefined&&(!p.turned||typeof p.turned!=='object'||Array.isArray(p.turned)||Object.entries(p.turned).some(([k,v])=>v!==true||!['house','bridge'].includes(p.land[k]))))throw Error('模型方向資料錯誤')
+ if(p.claimQueue!==undefined&&(!Array.isArray(p.claimQueue)||p.claimQueue.some(a=>!a||typeof a.key!=="string"||typeof a.eventId!=="string")))throw Error("待發材料資料錯誤");for(const k of Object.keys(types))if(!Number.isSafeInteger(p.resources[k])||p.resources[k]<0)throw Error('資源資料錯誤');for(const [k,v] of Object.entries(p.inventory))if(!catalog[k]||!Number.isSafeInteger(v)||v<0)throw Error('物品資料錯誤');for(const [k,v] of Object.entries(p.land))if(!/^[0-6],[0-6]$/.test(k)||!catalog[v])throw Error('地圖資料錯誤')}s.packs.forEach(validatePack);return s}let state=initial(),storageIssue=false,db=null,lastSaved=null,busy=false,committed=null;
+let tab='world',selected=null,moveFrom=null,clicked=null,quiz=null,feedback=null;
+const versions={appVersion:'1.1.0',bankVersion:'term-100-204-288',schemaVersion:1,gameSaveVersion:1};
+function P(){return state.profiles[state.active]}
+function uuid(){return crypto.randomUUID ? crypto.randomUUID() : ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16))}
+function request(r){return new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function done(t){return new Promise((ok,no)=>{t.oncomplete=ok;t.onabort=t.onerror=()=>no(t.error||Error('交易失敗'))})}
+function openDB(){return new Promise((ok,no)=>{const r=indexedDB.open('world-in-progress-v02-learning-preview30',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('meta');d.createObjectStore('games',{keyPath:'learnerId'});d.createObjectStore('events',{keyPath:'eventId'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(Error('資料庫被其他頁面鎖定'))})}
+function split(s){let learners={},games=[],events=[];for(const [n,p] of Object.entries(s.profiles)){learners[n]={learnerId:p.learnerId,createdAt:p.createdAt};const {history,reports,createdAt,...g}=p;games.push({...g,gameId:'miniature-world',gameSaveVersion:1});events.push(...history)}return {meta:{...versions,learners,courses:courses(s),active:s.active,packs:s.packs,disabled:s.disabled,settings:s.settings,reports:Object.fromEntries(Object.entries(s.profiles).map(([n,p])=>[n,p.reports]))},games,events}}
+function mastery(events,disabled,now){
+ const groups=new Map();
+ for(const e of events){if(e.status!=="verified"||e.mode==="exam"||disabled.includes(e.key))continue;
+ for(const id of new Set(e.skillIds)){if(!groups.has(id))groups.set(id,[]);groups.get(id).push(e)}}
+ return [...groups].map(([id,es])=>{es.sort((a,b)=>a.time.localeCompare(b.time));const last=es[es.length-1], independent=es.filter(e=>e.correct&&e.hints===0), dates=new Set(independent.map(e=>e.time.slice(0,10))), questions=new Set(independent.map(e=>e.questionId));const stable=last.correct&&independent.length>=3&&dates.size>=2&&questions.size>=2;const level=!last.correct?"待加強":stable?"暫時穩定":independent.length?"練習中":"證據不足";const due=new Date(Date.parse(last.time)+(stable?7:1)*86400000).toISOString();return {id,label:last.knowledge,level,count:es.length,independent:independent.length,due,overdue:Date.parse(due)<=now};});
+}
+function validateEvents(meta,games,events){
+ if(!meta||!meta.learners||!Array.isArray(games)||!Array.isArray(events))throw Error("存檔結構錯誤");
+ const ids=Object.values(meta.learners).map(l=>l.learnerId), seen=new Set();
+ if(ids.length!==2||new Set(ids).size!==ids.length||ids.some(x=>typeof x!=="string"||!x)||games.length!==ids.length||new Set(games.map(g=>g.learnerId)).size!==ids.length||games.some(g=>!ids.includes(g.learnerId)))throw Error("學習者或遊戲存檔不一致");
+ for(const e of events){if(!e||typeof e.eventId!=="string"||!e.eventId||seen.has(e.eventId)||!ids.includes(e.learnerId)||typeof e.correct!=="boolean"||typeof e.time!=="string"||!Number.isFinite(Date.parse(e.time))||typeof e.questionId!=="string"||!e.questionId||!Array.isArray(e.skillIds)||!e.skillIds.length||e.skillIds.some(k=>typeof k!=="string"||!k)||!Number.isInteger(e.revision)||e.revision<1||!["demo","verified","hold"].includes(e.status)||!["daily","wrong","exam"].includes(e.mode)||!Number.isInteger(e.hints)||e.hints<0||!Number.isFinite(e.durationMs)||e.durationMs<0||typeof e.sessionId!=="string"||!e.sessionId)throw Error("作答事件格式錯誤或重複");seen.add(e.eventId)}
+}
+function join(m,gs,es){validateEvents(m,gs,es);if(m.schemaVersion!==1||m.gameSaveVersion!==1)throw Error('不支援的版本');const profiles={};for(const [n,l] of Object.entries(m.learners)){const g=gs.find(x=>x.learnerId===l.learnerId);if(!g)throw Error('缺少遊戲存檔');profiles[n]={...g,...l,reports:m.reports[n]||[],history:es.filter(e=>e.learnerId===l.learnerId).sort((a,b)=>a.time.localeCompare(b.time))}}return loadCourse(validate({schema:1,profiles,packs:m.packs,disabled:m.disabled,active:m.active,settings:m.settings,courses:m.courses}))}
+function canonical(x){return x===null||typeof x!=='object'?JSON.stringify(x):Array.isArray(x)?'['+x.map(canonical).join(',')+']':'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k])).join(',')+'}'}
+async function persist(s,{adopt=false}={}){
+ const {meta,games,events}=split(s);validateEvents(meta,games,events);
+ const t=db.transaction(['meta','games','events'],'readwrite'),finish=done(t);
+ // Queue both reads before yielding. No writes until every conflict check passes.
+ const ms=t.objectStore('meta'), es=t.objectStore('events'), gs=t.objectStore('games');
+ try{
+ const [previous,old]=await Promise.all([request(ms.get('state')),request(es.getAll())]);
+ if(previous ? (!committed||previous.writeId!==committed.writeId) : !!committed)throw Error('其他頁面已有更新，請重新開啟');
+ const map=new Map(old.map(e=>[e.eventId,e])), additions=[];
+ for(const e of events){if(map.has(e.eventId)){if(canonical(map.get(e.eventId))!==canonical(e))throw Error('事件 ID 衝突')}else{additions.push(e);map.set(e.eventId,e)}}
+ if(map.size!==events.length)throw Error('拒絕移除既有作答');
+ const obsolete=[];
+ if(adopt){if(!committed||old.length||!pristine(committed.state,initial(),canonical))throw Error('非空白裝置，拒絕替換學習者');for(const p of Object.values(committed.state.profiles))if(!games.some(g=>g.learnerId===p.learnerId))obsolete.push(p.learnerId)}
+ meta.writeId=uuid();meta.savedAt=new Date().toISOString();
+ for(const e of additions)es.add(e);for(const id of obsolete)gs.delete(id);for(const g of games)gs.put(g);ms.put(meta,'state');
+ await finish;lastSaved=meta.savedAt;committed={state:structuredClone(s),writeId:meta.writeId};return true;
+ }catch(e){try{t.abort()}catch{}await finish.catch(()=>{});throw e}
+}
+function setFamilyBooks(state){state.packs.push(structuredClone(sourceBook),structuredClone(fifth))
+ state.settings={pack:book.id,units:[4,5,6]}
+ state.courses=courses(state)
+ state.courses['玩家二'].settings={pack:fifth.id,units:[3,4,5]}
+return state}
+// A transaction-scoped marker survives reopens, reloads and same-origin tabs.
+async function resetTrialOnce(){
+ const tx=db.transaction(['meta','games','events'],'readwrite'),finished=done(tx)
+ const meta=tx.objectStore('meta'),flag='family-v11-reset'
+ const req=meta.get(flag)
+ req.onsuccess=()=>{
+  if(req.result)return
+  for(const name of ['meta','games','events'])tx.objectStore(name).clear()
+  meta.put(true,flag)
+ }
+ await finished
+}
+async function boot(){document.getElementById('app').textContent='正在開啟獨立存檔…';try{db=await openDB();await resetTrialOnce();const t=db.transaction(['meta','games','events'],'readonly'),f=done(t);const [m,g,e]=await Promise.all([request(t.objectStore('meta').get('state')),request(t.objectStore('games').getAll()),request(t.objectStore('events').getAll())]);await f;if(m){state=join(m,g,e);lastSaved=m.savedAt;committed={state:structuredClone(state),writeId:m.writeId}}else{if(g.length||e.length)throw Error('存檔不完整，停止初始化');for(const p of Object.values(state.profiles)){p.learnerId=uuid();p.createdAt=new Date().toISOString()}setFamilyBooks(state)
+ await persist(state)
+ try{localStorage.removeItem('world-v02-learning-preview30-export')}catch{}
+ }render()}catch(e){storageIssue=true;document.getElementById('app').textContent='無法安全開啟存檔：'+e.message;document.querySelectorAll('header button').forEach(b=>b.disabled=true)}}
+async function save(){if(busy||!db||!committed)return false;busy=true;document.body.inert=true;try{await persist(state);storageIssue=false;return true}catch(e){storageIssue=true;state=structuredClone(committed.state);toast('儲存失敗，已回復上次成功狀態：'+e.message);return false}finally{busy=false;document.body.inert=false}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function toast(s){let e=document.getElementById('toast');e.textContent=s;e.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.style.display='none',2500)}async function profile(n){if(busy||!committed||!Object.hasOwn(state.profiles,n))return;state.courses=courses(state);assign(state,n);workshopOpen=false;revealModel=null;selected=moveFrom=clicked=quiz=feedback=null;await save();render()}let aisle=0
+function go(t){if(busy)return;workshopOpen=false;if(t==='workshop')aisle=0;window.scrollTo(0,0);revealModel=null;if(t==='world'||t==='workshop'){workshopOpen=t==='workshop';t='world'}tab=t;selected=moveFrom=clicked=null;quiz=feedback=null;render()}async function commit(){let ok=await save();if(!ok){workshopOpen=false;quiz=feedback=selected=moveFrom=clicked=null}render();return ok}
+function tile(k){if(busy)return;let p=P();if(moveFrom){if(p.land[k])return toast('請選擇空地');p.land[k]=p.land[moveFrom];if(p.turned?.[moveFrom]){p.turned[k]=true;delete p.turned[moveFrom]}delete p.land[moveFrom];moveFrom=null;clicked=k;gardenCheck(p);commit();return}if(selected){if(p.land[k])return toast('這裡已有模型');if(!yardStock(p)[selected])return; p.land[k]=selected;p.inventory[selected]=Math.max(0,(p.inventory[selected]||1)-1);selected=null;clicked=k;gardenCheck(p);commit();return}clicked=k;render()}async function craft(k){if(busy||facility(k))return;let p=P(),cost=catalog[k].cost;if(!Object.entries(cost).every(([r,n])=>p.resources[r]>=n))return;Object.entries(cost).forEach(([r,n])=>p.resources[r]-=n);p.inventory[k]=(p.inventory[k]||0)+1;moveFrom=pending=clicked=null;selected=k;if(await commit()){workshopOpen=false;revealModel=k;render()}}function putback(){if(busy)return;let p=P(),k=p.land[clicked];if(!k)return;p.inventory[k]=(p.inventory[k]||0)+1;if(p.turned)delete p.turned[clicked];delete p.land[clicked];clicked=null;commit()}
+let revealModel=null, workshopOpen=false;
+function allQ(){return state.packs.flatMap(p=>(p.id===book.id&&canonical(p)===canonical(sourceBook)?book.questions:p.id===fifth.id&&canonical(p)===canonical(fifth)?fifthReviewed.questions:p.questions).map(q=>({...q,pack:p.id,key:p.id+'/'+q.id})))}function activeQ(mode){if(!currentPack())return [];if(mode==="wrong"&&usingBook())return missionItems(activeQ("daily"));let latest=new Map();for(const h of P().history)latest.set(h.key,h);let wrong=new Set([...latest].filter(([,h])=>!h.correct).map(([k])=>k));return allQ().filter(q=>q.pack===state.settings.pack&&state.settings.units.includes(q.unit)&&!state.disabled.includes(q.key)&&q.status!=='hold'&&(mode==='exam'?q.status==='verified':mode==='wrong'?wrong.has(q.key):true))}function shuffle(a){return [...a].map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1])}function start(mode,custom){if(!currentPack()||custom?.some(q=>q.pack!==state.settings.pack))return;let a=custom||shuffle(activeQ(mode));if(!custom&&usingBook())a=mode==='wrong'?a:drawSet(a,mode==='exam');else if(!custom&&mode==='daily'){const last=new Map(P().history.map(h=>[h.key,h]));const due=new Set(mastery(courseEvents(),state.disabled,Date.now()).filter(x=>x.overdue).map(x=>x.id));const rank=q=>last.get(q.key)?.correct===false?0:(q.skillIds||[q.pack+'/skill/'+q.id]).some(id=>due.has(id))?1:!last.has(q.key)?2:3;a.sort((x,y)=>rank(x)-rank(y))}if(!a.length)return toast(mode==='exam'?'目前沒有已核對的正式題目':'目前沒有可練習題目');quiz={mode,dailySet:!custom&&mode==="daily",sessionId:uuid(),startedAt:Date.now(),items:a.slice(0,mode==='exam'?20:8),i:0,correct:0,choice:null,seq:[],mapping:{},opts:[]};prepare();render()}function prepare(){let q=quiz.items[quiz.i];quiz.questionStarted=Date.now();quiz.attempt=0;quiz.choice=null;quiz.seq=[];quiz.mapping={};quiz.opts=usingBook()&&genre(q)==="是非"?q.options.slice():shuffle(q.options);if(q.type==="order"&&quiz.opts.every((v,i)=>v===q.answer[i]))quiz.opts.push(quiz.opts.shift());quiz.labels=Array.isArray(q.answer)?shuffle([...new Set(q.answer)]):[];feedback=null}async function check(){if(busy||feedback||!quiz)return;let q=quiz.items[quiz.i],ans=q.type==='choice'?quiz.choice:q.type==='order'?quiz.seq:q.options.map((_,i)=>quiz.mapping[i]);if(q.type==='choice'?!q.options.includes(ans):!Array.isArray(ans)||ans.length!==q.options.length||ans.some(v=>typeof v!=='string'||!v))return toast('請完成作答');let ok=JSON.stringify(ans)===JSON.stringify(q.answer);let p=P();const eventId=uuid();p.history.push({eventId,learnerId:p.learnerId,sessionId:quiz.sessionId,questionId:q.key,skillIds:q.skillIds||[q.pack+"/skill/"+q.id],key:q.key,knowledge:q.knowledge,correct:ok,time:new Date().toISOString(),mode:quiz.mode,answer:ans,revision:q.revision||1,hints:quiz.attempt||0,durationMs:Date.now()-quiz.questionStarted,status:q.status,appVersion:versions.appVersion,snapshot:{prompt:q.prompt,answer:q.answer,explanation:q.explanation,source:q.source}});let reward=ok&&queueAward(p,q.key,eventId)
+quiz.correct+=ok&&!quiz.attempt?1:0
+quiz.completed=quiz.i+1
+quiz.newCount=(quiz.newCount||0)+Number(reward)
+feedback={ok,reward,retry:!ok&&!quiz.attempt&&quiz.mode!=='exam'}
+if((ok||quiz.mode==='exam')&&quiz.completed===quiz.items.length)settleRound()
+else if(quiz.mode==='exam'){quiz.i++;prepare();window.scrollTo(0,0)}
+if(await commit())document.querySelector('.round-actions')?.scrollIntoView({block:'nearest'})
+}
+// The queue lives in the player's game record. It is never spendable.
+function queueAward(p,key,eventId){
+ if(p.history.some(e=>e.key===key&&e.sessionId!==quiz.sessionId)||p.rewarded.includes(key)||p.claimQueue?.some(a=>a.key===key))return false
+ ;(p.claimQueue??=[]).push({key,eventId})
+ return true
+}
+function settleRound(){
+ if(quiz.settled)return
+ const p=P(), eligible=new Map(p.history.filter(e=>e.correct).map(e=>[e.eventId,e.key]))
+ const past=new Set(p.history.filter(e=>e.sessionId!==quiz.sessionId).map(e=>e.key))
+ const freshKeys=new Set(quiz.items.filter(q=>!past.has(q.key)&&!p.rewarded.includes(q.key)).map(q=>q.key))
+ const payable=new Set(freshKeys)
+ for(const {key,eventId} of p.claimQueue||[]){
+  if(!key||eligible.get(eventId)!==key||p.rewarded.includes(key))continue
+  p.rewarded.push(key)
+  ;(p.rewardEvents??=[]).push(eventId)
+  payable.add(key)
+ }
+ delete p.claimQueue
+ quiz.carry=payable.size>freshKeys.size
+ const hits=quiz.correct*8/quiz.items.length
+ const rate=hits>=7?6:hits>=5?5:hits>=3?4:3
+ let earned=payable.size?Math.max(1,Math.round(payable.size*rate/8)):0
+ const bonus=roundBonus(p,quiz,Date.now())
+ quiz.notes=bonus.notes
+ if(quiz.mode==='exam'&&quiz.items.length===20&&quiz.items.every(q=>q.status==='verified')){
+  const day=Math.floor((Date.now()+taipeiOffset)/studyDay)
+  const b=ledger(p)
+  if(!(b.exams??=[]).includes(day)){
+   b.exams.push(day)
+   const tier=quiz.correct===20?5:Math.max(0,Math.floor(quiz.correct/2)-5)
+   const extra=Math.round([10,13,16,18,20,22][tier]*freshKeys.size/20)
+   earned=extra+Math.round((payable.size-freshKeys.size)*rate/8)
+   b.stars+=tier
+   quiz.notes.push('今日首場模擬考 · 星砂 +'+tier)
+  }
+ }else if(quiz.mode!=='exam'&&freshKeys.size>=8&&quiz.correct===quiz.items.length&&quiz.items.every(q=>q.status==='verified')){
+  ledger(p).stars++;quiz.notes.push('全對星砂 ✦ +1')
+ }
+ earned+=bonus.extra
+ quiz.grants=[0,0,0]
+ const keys=['wood','clay','idea']
+ for(let i=0;i<earned;i++){
+  const k=keys.reduce((a,b)=>p.resources[a]<=p.resources[b]?a:b)
+  p.resources[k]++;quiz.grants[keys.indexOf(k)]++
+ }
+ if(quiz.dailySet||quiz.mode==='wrong'||quiz.mode==='exam'&&quiz.items.length===20)pupDay(p,quiz.items,Date.now())
+ quiz.earned=earned
+ quiz.settled=true
+ quiz.i=quiz.items.length
+}
+async function closeRound(){
+ if(busy||!quiz||quiz.settled)return
+ if(quiz.completed===quiz.items.length){
+  settleRound()
+  await commit()
+ }else{
+  quiz.totalAnswered=quiz.completed
+  quiz.i=quiz.items.length
+  feedback=null
+  render()
+ }
+}
+function finishEarly(){
+ if(quiz?.mode==="exam"&&!confirm("提前交卷？未完成的模擬考不計總分，已作答的紀錄會保留。"))return
+ if(busy||!quiz||quiz.settled)return
+ if(!quiz.completed)return go('learn')
+ return closeRound()
+}
+function next(){
+ if(busy||!quiz||!feedback||quiz.settled)return
+ if(quiz.i+1===quiz.items.length)return closeRound()
+ quiz.i++;prepare();render();window.scrollTo(0,0)
+}
+function resultStrip(q){
+ const last=quiz.i+1===quiz.items.length
+ const answer=Array.isArray(q.answer)?q.answer.join(q.type==='order'?' → ':'、'):q.answer
+ const explanation=`<p>${esc(answer)}</p><p>${esc(q.explanation)}</p><small>${esc(q.source)}</small>`
+ return `<div class="round-actions">
+ ${feedback.ok?'<span class="good tick" role="status" aria-label="答對了">✓</span>':feedback.retry?`<p class="bad clue">${esc(q.hint||q.knowledge)}</p><button class="primary" onclick="retry()">再試一次</button>`:`<div class="bad clue">${explanation}</div>`}
+ <button class="${feedback.retry?'':'primary'}" onclick="next()">${last?'看成果':feedback.retry?'先跳過':'下一題'} →</button></div>
+ <details><summary>${feedback.ok?'看解析':'題目回報'}</summary>${feedback.ok?explanation:''}<button onclick="report()">這題有疑義</button></details>`
+}
+function roundEnd(){
+ const n=quiz.earned||0
+ const summary=quiz.mode==='exam'?(quiz.settled?'模擬考 '+Math.round(100*quiz.correct/quiz.items.length)+' 分 · 答對 '+quiz.correct+' / '+quiz.items.length:'已作答 '+quiz.completed+' 題，未完成整卷'):`完成 ${quiz.completed} 題 · 第一次就答對 ${quiz.correct} 題`
+ if(!quiz.settled)return `<section class="panel"><h2>已儲存練習</h2><p>${summary}</p>${P().claimQueue?.length?'<p>累積的材料會在下次完成整組時一起發放。</p>':''}<button class="primary" onclick="go('learn')">回到知識探險</button></section>`
+ const icons=[
+ ['木材','<g transform="rotate(-25 36 36)"><rect x="8" y="19" width="55" height="34" rx="11" fill="#a45122"/><path d="M19 24h34M13 32h30M18 44h28" stroke="#e0974b" stroke-width="4" stroke-linecap="round"/><ellipse cx="54" cy="36" rx="12" ry="17" fill="#ffcf82" stroke="#87421e" stroke-width="3"/><ellipse cx="54" cy="36" rx="6" ry="10" fill="none" stroke="#c77b37" stroke-width="3"/></g>'],
+ ['陶土','<path fill="#b94a25" d="M6 47Q11 32 24 31L34 14Q42 10 50 19L66 45Q69 58 44 60L14 57Z"/><path d="M6 47L24 31L34 14L49 20L38 40L26 51Z" fill="#ff9766"/><path d="M24 31L34 14L49 20L38 37Z" fill="#ffc091"/><path fill="#e7693a" d="M26 51L38 37L50 19L65 44L47 50Z"/>'],
+ ['知識','<path d="M36 5L46 25L68 28L52 44L56 66L36 55L16 66L20 44L4 28L26 25Z" stroke="#cf7712" stroke-linejoin="round" stroke-width="4" fill="#ffcf28"/><path fill="#fff3a5" d="M36 5V37L4 28L26 25ZM36 37L68 28L46 25Z"/><path fill="#f4a115" d="M36 37L52 44L56 66L36 55Z"/>']
+ ]
+ return `<div class="panel"><h2>練習完成</h2></div><dialog class="prize" aria-labelledby="prizeTitle" oncancel="go('learn')">
+ <div class="cheer" aria-hidden="true">${pupCanvas(192)}<i></i></div>
+ <h2 id="prizeTitle">${n?'材料送到囉！共 '+n+' 份':'完成挑戰！'}</h2><p>${summary}</p>
+ ${quiz.mode==='exam'&&quiz.correct<quiz.items.length?'<p>錯題已加入求助任務</p><details><summary>查看錯題與解析</summary>'+P().history.filter(e=>e.sessionId===quiz.sessionId&&!e.correct).map(e=>'<p>'+esc(e.snapshot.prompt)+'<br>正解　'+esc(Array.isArray(e.snapshot.answer)?e.snapshot.answer.join('、'):e.snapshot.answer)+'<br>'+esc(e.snapshot.explanation)+'</p>').join('')+'</details>':''}
+ ${n?`<div class="loot">${icons.map(([label,shape],i)=>`<div style="--lag:${i*.11}s"><svg aria-hidden="true" viewBox="0 0 72 72">${shape}</svg>${label}<strong>+${quiz.grants[i]}</strong></div>`).join('')}</div>${quiz.carry?'<small>含之前累積的材料</small>':''}`:'<p>已記下這次練習，舊題不重複發材料。</p>'}
+ ${quiz.notes?.length?'<p class="bonusNote">'+quiz.notes.join(' · ')+'</p>':''}
+ <button class="primary" onclick="go('world')">回世界布置</button>
+ <button onclick="visitShop()">去小小商店</button>
+ <button onclick="go('learn')">繼續探險</button></dialog>`
+}
+function retry(){if(busy||!quiz||!feedback?.retry)return;quiz.attempt=1;quiz.questionStarted=Date.now();quiz.choice=null;quiz.seq=[];quiz.mapping={};feedback=null;render()}async function report(){let q=quiz.items[quiz.i];P().reports.push({key:q.key,time:new Date().toISOString(),reason:'孩子回報題目疑義'});if(!state.disabled.includes(q.key))state.disabled.push(q.key);if(await save())toast('已記錄並停用該題');quiz=null;feedback=null;render()}function learn(){if(!quiz&&gradeNow()===5&&(!currentPack()||usingBook()))return studyMenu();if(!quiz&&(gradeNow()!==4||currentPack()&&![demo.id,book.id].includes(state.settings.pack)))return otherMenu();if(!quiz&&usingBook())return studyMenu();if(!quiz)return studyMenu()+`<details class="panel"><summary>其他教材 · ${esc(state.packs.find(p=>p.id===state.settings.pack)?.title)}</summary><p class="notice">示範題不列入實力挑戰。</p><p>完成整組後，依新題數和第一次答對的表現結算材料。</p><div class="row"><button class="primary" onclick="start('daily')">每日挑戰</button><button onclick="start('wrong')">再試一下</button><button onclick="start('exam')">實力挑戰</button></div><p class="muted">範圍：${esc(state.packs.find(p=>p.id===state.settings.pack)?.title)}｜單元 ${state.settings.units.join('、')}</p></details>`;if(quiz.i>=quiz.items.length)return roundEnd();let q=quiz.items[quiz.i],ready=q.type==='choice'?quiz.choice!==null:q.type==='order'?quiz.seq.length===q.options.length:q.options.every((_,i)=>!!quiz.mapping[i]);return `<div class="panel"><small>${quiz.mode==="wrong"?"🐾 "+esc(pupInfo().name)+"的求助任務 · ":quiz.mode==="exam"?"模擬考 · ":""}${quiz.i+1} / ${quiz.items.length}　·　${q.pack===fifth.id?section5(q)+'題 · 第 '+q.unit+' 單元':(q.pack===book.id?genre(q)+'題':q.status==='verified'?'待人工審題':'示範')+' · 第 '+esc(q.unit)+' 單元'}</small><div class="bar"><div style="width:${(quiz.i+1)/quiz.items.length*100}%"></div></div>${visual(q)}<h2 style="margin-top:18px">${esc(q.prompt)}</h2>${q.type==='choice'?quiz.opts.map((v,i)=>`<button class="option ${quiz.choice===v?'active':''}" ${feedback?'disabled':''} onclick="quiz.choice=quiz.opts[${i}];render()">${esc(v)}</button>`).join(''):q.type==='order'?`<p>${quiz.seq.map(esc).join(' → ')||'依順序點選下方卡片'}</p>${quiz.opts.map((v,i)=>`<button ${quiz.seq.includes(v)||feedback?'disabled':''} onclick="quiz.seq.push(quiz.opts[${i}]);render()">${esc(v)}</button>`).join('')} <button ${feedback?'disabled':''} onclick="quiz.seq=[];render()">重排</button>`:q.options.map((v,i)=>`<div class="item"><span class="grow">${esc(v)}</span><select ${feedback?'disabled':''} onchange="quiz.mapping[${i}]=this.value;render()"><option value="">選擇</option>${quiz.labels.map(a=>`<option ${quiz.mapping[i]===a?'selected':''}>${esc(a)}</option>`).join('')}</select></div>`).join('')}${feedback?resultStrip(q):`<button class="primary" ${ready?'':'disabled'} onclick="check()">${quiz.mode==='exam'?(quiz.i+1===quiz.items.length?'交卷':'送出並繼續'):'確認答案'}</button>`}<div class="quiz-foot">${feedback||quiz.mode==='exam'?'':`<details><summary>教材依據</summary><p>${esc(q.source)}</p></details>`}<button onclick="finishEarly()">結束練習</button></div></div>`}
+function collection(){const p=P(),owned=new Set([...Object.values(p.land),...Object.keys(p.inventory).filter(k=>p.inventory[k]>0)]);return '<section class="panel"><h2>收藏圖鑑</h2><p>已收藏 '+owned.size+' / '+Object.keys(catalog).length+' 種模型</p><div class="collection">'+Object.entries(catalog).map(([k,v])=>'<div class="collect-card '+(owned.has(k)?'':'locked')+'">'+thumb(k)+'<b>'+esc(v.name)+'</b><p>'+ (owned.has(k)?'已收藏':'待收藏')+'</p></div>').join('')+'</div><button onclick="go(\'world\')">回到我的世界</button></section>'}
+function growth(){const h=P().history,days=new Set(h.map(e=>e.time.slice(0,10))),models=new Set([...Object.values(P().land),...Object.keys(P().inventory).filter(k=>P().inventory[k]>0)]);return '<section class="panel hero"><h2>成長足跡</h2><p>每一次探索，都讓世界多一種可能。</p><div class="resources"><span class="chip">探索 '+days.size+' 天</span><span class="chip">收藏 '+models.size+' 種模型</span></div><button onclick="go(\'learn\')">回到知識探險</button></section>'}
+function records(){if(usingBook())return studyReport();const all=courseEvents(),h=all.filter(e=>e.status==='verified'&&e.mode!=='exam'&&!state.disabled.includes(e.key)),groups=mastery(all,state.disabled,Date.now());return '<div class="panel"><h2>學習紀錄</h2><p>正式練習 '+h.length+' 筆・其他作答 '+(all.length-h.length)+' 筆（歷史保留）</p>'+ (groups.map(g=>'<div class="item"><div class="grow"><b>'+esc(g.label)+'</b><p>'+esc(g.level)+'｜獨立答對 '+g.independent+' 次</p><small>下次複習：'+esc(g.due.slice(0,10))+(g.overdue?'（到期）':'')+'</small></div></div>').join('')||'<p class="muted">證據不足：尚無有效正式作答。</p>')+'<p class="muted">暫時穩定須三次獨立答對、跨兩日及不同題目，仍需複習。此為初步規則，非能力測驗。示範、段考及停用題不計入。</p><button onclick="go(\'learn\')">前往練習</button></div>'}
+function validatePack(p){if(!p||typeof p.id!=='string'||!p.id||typeof p.title!=='string'||!Array.isArray(p.questions))throw Error('教材格式錯誤');let ids=new Set();for(const q of p.questions){if(!q||typeof q.id!=='string'||ids.has(q.id)||!Number.isInteger(q.unit)||!['choice','order','match','classify'].includes(q.type)||!['demo','verified','hold'].includes(q.status)||typeof q.prompt!=='string'||typeof q.knowledge!=='string'||typeof q.explanation!=='string'||typeof q.source!=='string'||!Array.isArray(q.options)||q.options.length<2||q.options.some(x=>typeof x!=='string')||new Set(q.options).size!==q.options.length)throw Error('題目欄位不完整或重複');ids.add(q.id);if(q.status==='verified'&&(!q.source.trim()||/待核對|示範|待取得/.test(q.source)))throw Error('正式題需填具體教材來源');if(q.type==='choice'?!q.options.includes(q.answer):!Array.isArray(q.answer)||q.answer.length!==q.options.length||q.answer.some(x=>typeof x!=='string')||q.type==='order'&&(new Set(q.answer).size!==q.options.length||q.answer.some(x=>!q.options.includes(x))))throw Error('答案格式錯誤：'+q.id)}return p}function download(obj,name){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}async function checksum(payload){const bytes=new TextEncoder().encode(canonical(payload));return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('')}
+function pristine(local,baseline,canonical){
+ if(local.packs.length===3&&baseline.packs.length===1)baseline=setFamilyBooks(structuredClone(baseline))
+
+ const names=Object.keys(baseline.profiles);
+ return Object.keys(local.profiles).length===names.length&&names.every(n=>{
+ const p=local.profiles[n], b=baseline.profiles[n];
+ return p&&!p.pup&&!p.bonus&&p.history.length===0&&p.reports.length===0&&p.rewarded.length===0&&(!p.rewardEvents||p.rewardEvents.length===0)&&["resources","inventory","land"].every(k=>canonical(p[k])===canonical(b[k]));
+ })&&canonical(courses(local))===canonical(courses(baseline))&&["packs","disabled","settings"].every(k=>canonical(local[k])===canonical(baseline[k]));
+}
+function adoptionAllowed(local,incoming,mode,baseline,canonical){
+ const names=Object.keys(baseline.profiles);
+ return mode==="full"&&pristine(local,baseline,canonical)&&Object.keys(incoming.profiles).length===names.length&&names.every(n=>incoming.profiles[n]&&typeof incoming.profiles[n].learnerId==="string");
+}
+function planRestore(local,incoming,mode){
+ if(!["learning","game","full"].includes(mode))throw Error("未知還原模式");
+ const clone=x=>JSON.parse(JSON.stringify(x)), out=clone(local), union=(a,b)=>[...new Set([...a,...b])];
+ let added=0,duplicate=0;
+ const names=Object.keys(local.profiles);
+ if(names.length!==2||names.some(n=>!incoming.profiles[n]))throw Error("學習者清單不符");
+ const same=names.every(n=>local.profiles[n].learnerId===incoming.profiles[n].learnerId);
+ if(!same){if(!adoptionAllowed(local,incoming,mode,initial(),canonical))throw Error("學習者 ID 不同：只允許未使用的新裝置完整還原，禁止合併不同帳號");return {state:clone(incoming),added:names.reduce((n,k)=>n+incoming.profiles[k].history.length,0),duplicate:0,mode,adopt:true};}
+ const seen=new Map(names.flatMap(n=>local.profiles[n].history).map(e=>[e.eventId,e]));
+ for(const n of names){
+  const p=out.profiles[n], q=incoming.profiles[n];
+  for(const e of q.history){
+   if(seen.has(e.eventId)){if(canonical(seen.get(e.eventId))!==canonical(e))throw Error("作答事件 ID 衝突");duplicate++}
+   else{seen.set(e.eventId,e);if(mode!=="game"){p.history.push(clone(e));added++}}
+  }
+  p.history.sort((a,b)=>a.time.localeCompare(b.time));
+  if(mode!=="learning"){for(const key of ["resources","inventory","land"])p[key]=clone(q[key]);if(q.turned)p.turned=clone(q.turned);else delete p.turned;
+   mergeBonus(p,q);if(q.pup){checkPet(q.pup);p.pup={...(q.pup.scarf?{scarf:q.pup.scarf}:{}),name:q.pup.name,garden:!!p.pup?.garden||q.pup.garden,days:union(p.pup?.days||[],q.pup.days),...(q.pup.goods?{goods:clone(q.pup.goods)}:{})}}else if(p.pup){delete p.pup.goods;delete p.pup.scarf}
+  }
+  // Never forget reward eligibility, even when restoring older game assets.
+  p.rewarded=union(p.rewarded,q.rewarded);
+  if(mode==='full'&&q.claimQueue?.length){
+   const claims=new Map([...(p.claimQueue||[]),...q.claimQueue].map(a=>[a.key,a]))
+   p.claimQueue=[...claims.values()].filter(a=>!p.rewarded.includes(a.key)&&p.history.some(e=>e.correct&&e.eventId===a.eventId&&e.key===a.key))
+  }
+  p.rewardEvents=union(p.rewardEvents||[],q.rewardEvents||[]);
+  if(mode!=="game"){const reports=new Map([...p.reports,...q.reports].map(x=>[canonical(x),x]));p.reports=[...reports.values()].map(clone);}
+ }
+ if(mode!=="game"){
+  for(const pack of incoming.packs){const existing=out.packs.find(p=>p.id===pack.id);if(existing&&canonical(existing)!==canonical(pack))throw Error("教材版本衝突");if(!existing)out.packs.push(clone(pack));}
+  const ours=courses(local), theirs=courses(incoming)
+  for(const n of people){
+   const disabled=union(ours[n].disabled,theirs[n].disabled)
+   if(mode==='full')ours[n]=theirs[n]
+   ours[n].disabled=disabled
+  }
+  out.courses=ours;assign(out,out.active);
+ }
+ return {state:out,added,duplicate,mode};
+}
+function recentExport(){try{return localStorage.getItem('world-v02-learning-preview30-export')||'尚無紀錄'}catch{return '無法讀取'}}
+async function backup(snapshot=committed?.state){if(!snapshot)throw Error('尚無成功存檔');const payload=split(snapshot);validateEvents(payload.meta,payload.games,payload.events);const d={...versions,exportedAt:new Date().toISOString(),eventCount:payload.events.length,payload,checksum:await checksum(payload)};download(d,'review-backup-'+d.exportedAt.slice(0,16).replace(/[-:T]/g,'')+'.json');try{localStorage.setItem('world-v02-learning-preview30-export',d.exportedAt)}catch{}return d}
+async function manualBackup(){if(busy)return;busy=true;document.body.inert=true;try{await backup();toast('已發出下載，請確認檔案已儲存')}catch(e){toast('匯出失敗：'+e.message)}finally{busy=false;document.body.inert=false;render()}}
+async function restore(d,mode){if(busy||!committed)throw Error('目前無法還原');busy=true;document.body.inert=true;try{
+ if(!d||d.schemaVersion!==1||d.gameSaveVersion!==1||!d.payload||d.eventCount!==d.payload.events?.length||d.checksum!==await checksum(d.payload))throw Error('備份格式、版本或校驗值錯誤');
+ const incoming=join(d.payload.meta,d.payload.games,d.payload.events);
+ const plan=planRestore(committed.state,incoming,mode);
+ validate(plan.state);const parts=split(plan.state);validateEvents(parts.meta,parts.games,parts.events);
+ const label={learning:'只合併學習紀錄（保留地圖與資源）',game:'只還原遊戲資產（保留學習歷史）',full:'合併學習紀錄並還原遊戲資產'}[mode];
+ if(!confirm((plan.adopt?'新裝置將接收備份中的原有學習者 ID。 ':'')+label+'\\n新增作答 '+plan.added+' 筆；重複 '+plan.duplicate+' 筆。獎勵防重複紀錄均保留。繼續？'))return false;
+ await backup(committed.state);
+ if(!confirm('已發出還原前備份下載。請確認檔案已儲存至私人位置，再按確定；否則取消。'))return false;
+ await persist(plan.state,{adopt:!!plan.adopt});state=structuredClone(committed.state);storageIssue=false;quiz=feedback=selected=moveFrom=clicked=null;return true;
+ }catch(e){state=structuredClone(committed.state);throw e}finally{busy=false;document.body.inert=false;render()}}
+function load(kind,mode='full'){const owner=state.active;if(busy||!committed)return;let f=document.getElementById('file');f.value='';f.onchange=async()=>{try{if(!f.files?.[0])return;if(f.files[0].size>50*1024*1024)throw Error('備份超過 50 MB，請保留原檔並聯絡開發者');let d=JSON.parse(await f.files[0].text());if(busy)throw Error('存檔忙碌，請重新匯入');if(kind==='view'){
+ const view=document.getElementById('backupView')
+ if(!view)return
+ view.innerHTML=''
+ const cards=await readOnlyHistory(d)
+ view.innerHTML='<section class="notice"><h2>備份作答總覽（唯讀）</h2>'+cards+'<button onclick="this.parentNode.remove()">關閉備份</button></section>'
+ view.scrollIntoView({block:'nearest'})
+ return
+}if(kind==='save'){if(await restore(d,mode))toast('匯入完成')}else{validatePack(d);if(d.id===book.id||d.id===fifth.id||owner!==state.active||!fitsGrade(d)||!d.questions.length||d.id.includes("/")||d.questions.some(q=>q.id.includes("/")))throw Error("請核對玩家、年級與教材編號");if(state.packs.some(p=>p.id===d.id))throw Error('教材 ID 已存在');state.packs.push(d);state.settings={pack:d.id,units:[...new Set(d.questions.map(q=>q.unit))]};if(await commit())toast('匯入完成')}}catch(e){toast('匯入失敗：'+e.message)}};f.click()}
+function choosePack(i){let p=state.packs[i];if(!fitsGrade(p))return;state.settings={pack:p.id,units:[...new Set(p.questions.map(q=>q.unit))]};commit()}function toggleUnit(n){let a=state.settings.units;state.settings.units=a.includes(n)?a.filter(x=>x!==n):[...a,n];commit()}function toggleQ(i){let q=allQ()[i];state.disabled=state.disabled.includes(q.key)?state.disabled.filter(k=>k!==q.key):[...state.disabled,q.key];commit()}function parentHistory(s){
+ const clock=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+ const stamp=t=>Number.isFinite(Date.parse(t))?clock.format(new Date(t)):'時間不明'
+ const cards=Object.entries(s.profiles).map(([name,p])=>{
+  const h=p.history.slice().sort((a,b)=>Date.parse(b.time)-Date.parse(a.time))
+  const first=h.filter(e=>!e.hints)
+  const recent=h.slice(0,20).map(e=>{
+   const pack=s.packs.find(a=>e.key.startsWith(a.id+'/'))
+   const mode=e.mode==='exam'?'模擬考':e.mode==='wrong'?'錯題練習':'練習'
+   return '<li><small>'+stamp(e.time)+' · '+esc(pack?.title||e.key.split('/')[0])+' · '+mode+'</small><br><b>'+(e.hints?'重試':'首次')+(e.correct?'答對':'答錯')+'</b>　'+esc(e.snapshot?.prompt||e.knowledge||e.key)+'</li>'
+  }).join('')
+  return '<article><h3>'+playerLabel(name)+' · '+h.length+' 次作答</h3>'+(h.length?
+   '<p>最近作答　'+stamp(h[0].time)+'<br>首次作答答對 '+first.filter(e=>e.correct).length+' / '+first.length+' 題次，另有 '+(h.length-first.length)+' 次重試。</p><details><summary>查看最近 '+Math.min(20,h.length)+' 筆</summary><ol>'+recent+'</ol></details>':'<p>尚無作答。蓋房子、摸狗狗不計入。</p>')+'</article>'
+ }).join('')
+ return '<div class="layout">'+cards+'</div>'
+}
+async function readOnlyHistory(d){
+ if(!d||d.schemaVersion!==1||d.gameSaveVersion!==1||!d.payload||d.eventCount!==d.payload.events?.length||d.checksum!==await checksum(d.payload))throw Error('請選擇由遊戲匯出的完整存檔')
+ const copy=join(d.payload.meta,d.payload.games,d.payload.events)
+ validate(copy)
+ return parentHistory(copy)
+}
+function parentOverview(){
+ return `<section class="panel" style="margin-bottom:16px;overflow-wrap:anywhere"><h2>本機作答總覽</h2>
+ <small>所有教材，含模擬考、示範題及重試。時間以臺灣時間顯示。</small>
+ ${parentHistory(state)}
+ <p>紀錄只存在作答時的裝置和瀏覽器，不會自動同步。若剛在另一個分頁完成練習，請重新整理這一頁。</p>
+ <div class="row"><button onclick="manualBackup()">匯出完整存檔</button><button onclick="load('view')">唯讀查看備份</button></div>
+ <p><small>跨裝置查看時，先在孩子的裝置匯出，再到這裡選取該檔案。只在本機閱讀，不會覆蓋進度。檔案含兩位玩家的個人紀錄，請妥善保管。</small></p>
+ <div id="backupView" aria-live="polite"></div></section>`
+}
+function parent(){let p=currentPack()||{id:'',questions:[]};return `${parentOverview()}<div class="layout"><section class="panel">${gradePicker()}${gradeNow()===4?'<button onclick="useBook()">載入四上社會</button>':'<button onclick="useBook()">載入五上社會</button>'} <button onclick="go('records')">查看學習報告</button>${usingBook()?simpleReport():""}<p class="notice">正式題目須經課本核對及審題。匯入檢查只驗證資料格式，不會自動證明知識正確。</p><div class="row"><button onclick="load('pack')">匯入教材 JSON</button><button onclick="download(demo,'demo-pack.json')">匯出示範格式</button></div><h3>教材與考試範圍</h3><select onchange="choosePack(Number(this.value))">${p.id?'':'<option value="-1">尚未指定教材</option>'}${state.packs.map((a,i)=>!fitsGrade(a)?'':`<option value="${i}" ${a.id===p.id?'selected':''}>${esc(a.title)}</option>`).join('')}</select><div class="row" style="margin-top:10px">${[...new Set(p.questions.map(q=>q.unit))].map(n=>`<button class="${state.settings.units.includes(n)?'active':''}" onclick="toggleUnit(${n})">單元 ${n}</button>`).join('')}</div><h3>題庫品質與來源</h3>${allQ().map((q,i)=>q.pack===p.id?`<details><summary>${esc(q.prompt)}　<small>${state.disabled.includes(q.key)?'已停用':q.status==='verified'?'系統檢查通過，待人工審題':q.status==='hold'?'待審':'示範'}</small></summary><p>${visual(q)}知識點：${esc(q.knowledge)} ${q.pack===currentBook().id?esc(q.focus||"核心題")+" · 第 "+esc(q.level)+" 層":""}<br>來源：${esc(q.source)}<br>答案：${esc(Array.isArray(q.answer)?q.answer.join('、'):q.answer)}<br>解析：${esc(q.explanation)+'<br>'+esc(q.source)}</p><button onclick="toggleQ(${i})">${state.disabled.includes(q.key)?'解除停用':'停用題目'}</button></details>`:'').join('')}</section><section class="panel"><h2>存檔與版本</h2><p>${storageIssue?'⚠ 本機儲存可能失敗，請匯出備份。':'IndexedDB 自動存檔已啟用。'} 同一瀏覽器與網址才可延續，清除資料可能遺失。</p><div class="row"><button class="primary" onclick="manualBackup()">匯出完整存檔</button><button onclick="load('save','learning')">只還原學習</button><button onclick="load('save','game')">只還原遊戲</button><button onclick="load('save','full')">完整還原</button></div><p>最近成功儲存：${esc(lastSaved||'尚無')}</p><p>最近發出備份下載：${esc(recentExport())}（須自行確認檔案已儲存）</p><p class="muted">相同學習者 ID 可合併；未使用的新裝置可選完整還原接收原帳號。不同既有帳號禁止合併。還原遊戲會使用備份中的資源及地圖，但保留已領獎紀錄，避免重複領取。</p><h3>角色存檔</h3>${Object.entries(state.profiles).map(([n,p])=>`<p>${playerLabel(n)}｜${p.history.length} 次作答・${Object.keys(p.land).length} 個模型</p>`).join('')}<h3>題目回報</h3><p>共 ${Object.values(state.profiles).reduce((n,p)=>n+p.reports.length,0)} 筆</p><button onclick="download(Object.fromEntries(Object.entries(state.profiles).map(([n,p])=>[n,p.reports])),'world-reports.json')">匯出疑義回報</button><p class="muted">V1.1 · 本機存檔。更換裝置或清除網站資料前，請先匯出完整備份。未提供雲端同步或自動 AI 審題。家長區為本機管理，非密碼保護。</p></section></div>`}function render(){if(!selected&&!moveFrom)pending=null;document.querySelectorAll('header button').forEach(b=>b.classList.toggle('active',b.id===state.active));document.getElementById('nav').innerHTML=[['world','我的世界'],['learn','知識探險'],['workshop','小小商店']].map(([k,n])=>`<button class="${(workshopOpen?'workshop':tab)===k?'active':''}" aria-label="${n}" onclick="go('${k}')"><span>${n.slice(0,2)}</span>${n.slice(2)}</button>`).join('');document.getElementById('app').innerHTML=({world:()=>addBuddy(world()),learn,records,growth,collection,parent}[tab])();document.querySelector('dialog')?.showModal();if(workshopOpen&&aisle&&!revealModel&&document.querySelector('.pupShop'))goodies();mountBuddy();if(storageIssue)document.getElementById('app').insertAdjacentHTML('afterbegin','<p class="notice">本機存檔讀取或寫入有問題，請先匯出備份。</p>')}boot();
+</script></body></html>
